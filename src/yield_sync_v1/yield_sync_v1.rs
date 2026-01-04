@@ -1,7 +1,7 @@
 use std::vec;
 
-use crate::database_builder::DatabaseDefinition;
 use crate::database_builder::DatabaseBuilder;
+use crate::database_builder::DatabaseDefinition;
 
 
 pub struct YieldSyncV1
