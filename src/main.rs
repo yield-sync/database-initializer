@@ -1,12 +1,13 @@
-mod database_definition;
+mod database_builder;
 mod yield_sync_v1;
 
 use dotenvy::dotenv;
 use mysql::prelude::*;
 use mysql::*;
 use std::env;
-use yield_sync_v1::get_app_database;
-use yield_sync_v1::migrate_data;
+
+use database_builder::DatabaseBuilder;
+use yield_sync_v1::YieldSyncV1;
 
 
 fn main() -> Result<(), Box<dyn std::error::Error>>
@@ -14,7 +15,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	dotenv().ok();
 
 
-	let app_db = get_app_database();
+	let yield_sync_v1: YieldSyncV1 = DatabaseBuilder::new();
+
+
+	let app_db = yield_sync_v1.database_definition();
 
 	println!("Building Database Name: {}", app_db.database_name);
 	println!("Table levels: {}", app_db.tables.len());
@@ -99,7 +103,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 	println!("Database initialization completed.");
 
-	migrate_data();
+	yield_sync_v1.migrate_data()?;
 
 	return Ok(());
 }

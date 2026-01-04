@@ -19,3 +19,13 @@ pub struct DatabaseDefinition
     // Initial data inserted AFTER tables + triggers + views created
    	pub initial_data: Vec<&'static str>,
 }
+
+pub trait DatabaseBuilder
+{
+	/// Constructor
+	fn new() -> Self;
+
+	fn database_definition(&self) -> DatabaseDefinition;
+
+    fn migrate_data(&self) -> Result<(), Box<dyn std::error::Error>>;
+}
