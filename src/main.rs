@@ -57,11 +57,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 		for (i, sql) in tables.iter().enumerate()
 		{
-			println!("\tExecuting level {} table {}/{}", level, i + 1, tables.len());
+			print!("\tExecuting level {} table {}/{}: ", level, i + 1, tables.len());
 
-			db_connection.query_drop(sql).map_err(
-				|e| format!("Failed to create level {} table {}/{}: {}", level, i + 1, tables.len(), e)
-			)?;
+			match db_connection.query_drop(sql)
+			{
+				Ok(_) =>
+				{
+					println!("created");
+				}
+				Err(mysql::Error::MySqlError(ref err)) if err.code == 1050 =>
+				{
+					println!("skipped (already exists)");
+				}
+				Err(e) =>
+				{
+					return Err(format!(
+						"Failed to create level {} table {}/{}: {}",
+						level,
+						i + 1,
+						tables.len(),
+						e
+					).into());
+				}
+			}
 		}
 	}
 
