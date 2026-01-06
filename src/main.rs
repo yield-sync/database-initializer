@@ -2,7 +2,7 @@ mod database_builder;
 mod yield_sync_v1;
 
 use dotenvy::dotenv;
-use mysql::*;
+use mysql;
 use mysql::prelude::*;
 use std::env;
 
@@ -30,7 +30,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 	println!("Connecting to database at: {}", database_url.split('@').last().unwrap_or("unknown host"));
 
-	let pool = Pool::new(database_url.as_str()).map_err(|e| format!("Failed to create connection pool: {}", e))?;
+	let pool = mysql::Pool::new(database_url.as_str()).map_err(|e| format!("Failed to create connection pool: {}", e))?;
 
 	let mut db_connection = pool.get_conn().map_err(|e| format!("Failed to get database connection: {}", e))?;
 
