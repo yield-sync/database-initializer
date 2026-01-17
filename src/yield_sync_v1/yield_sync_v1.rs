@@ -589,6 +589,80 @@ impl DatabaseBuilder for YieldSyncV1
 							ON s.cik = seear.security_cik AND sf.report_date = seear.report_date
 					;
 				"#,
+				/*
+				*
+				*/
+				r#"
+					CREATE OR REPLACE VIEW v_stock AS
+						SELECT
+						    s.cik,
+
+						    -- Legacy expected fields
+						    GROUP_CONCAT(DISTINCT st.ticker ORDER BY st.ticker SEPARATOR ',') AS symbol,
+						    GROUP_CONCAT(DISTINCT se.exchange ORDER BY se.exchange SEPARATOR ',') AS exchange,
+
+						    a.industry,
+						    a.sector,
+						    a.name,
+
+						    -- Company info
+						    s.business_street1 AS address,
+						    s.ceo,
+						    s.business_city AS city,
+						    s.business_state AS state,
+						    s.business_zip AS zip,
+						    s.business_country AS country,
+						    s.phone,
+						    s.website,
+						    s.description,
+
+						    -- Employees / IPO
+						    s.full_time_employees,
+						    s.ipo_date,
+
+						    -- Legacy-compatible placeholders
+						    NULL AS is_etf,
+
+						    -- Pricing
+						    s.price_on_refresh,
+
+						    -- Not implemented yet
+						    NULL AS share_class_shares_outstanding,
+						    NULL AS weighted_shares_outstanding,
+
+						    -- Timestamp equivalent
+						    a.updated_at AS refreshed_on
+
+						FROM security s
+						JOIN asset a
+						    ON s.asset_id = a.id
+
+						LEFT JOIN security_ticker st
+						    ON s.cik = st.security_cik
+
+						LEFT JOIN security_exchange se
+						    ON s.cik = se.security_cik
+
+						GROUP BY
+						    s.cik,
+						    a.industry,
+						    a.sector,
+						    a.name,
+						    s.business_street1,
+						    s.ceo,
+						    s.business_city,
+						    s.business_state,
+						    s.business_zip,
+						    s.business_country,
+						    s.phone,
+						    s.website,
+						    s.description,
+						    s.full_time_employees,
+						    s.ipo_date,
+						    s.price_on_refresh,
+						    a.updated_at
+						;
+				"#
 			],
 
 			initial_data: vec![
