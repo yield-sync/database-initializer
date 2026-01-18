@@ -653,24 +653,7 @@ impl DatabaseBuilder for YieldSyncV1
 						LEFT JOIN security_exchange se
 							ON st.id = se.security_ticker_id
 
-						GROUP BY
-							s.cik,
-							a.industry,
-							a.sector,
-							a.name,
-							s.business_street1,
-							s.ceo,
-							s.business_city,
-							s.business_state,
-							s.business_zip,
-							s.business_country,
-							s.phone,
-							s.website,
-							s.description,
-							s.full_time_employees,
-							s.ipo_date,
-							s.price_on_refresh,
-							a.updated_at
+						ORDER BY s.cik, st.ticker
 					;
 				"#
 			],
