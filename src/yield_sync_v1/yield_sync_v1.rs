@@ -237,7 +237,7 @@ impl DatabaseBuilder for YieldSyncV1
 
 							-- SEC Info
 							cik VARCHAR(12) NOT NULL PRIMARY KEY,
-							sik VARCHAR(12) NULL DEFAULT NULL,
+							sic VARCHAR(12) NULL DEFAULT NULL,
 							ein VARCHAR(12) NULL DEFAULT NULL,
 							entity_type VARCHAR(255) NULL DEFAULT NULL,
 							ipo_date DATE,
@@ -321,25 +321,14 @@ impl DatabaseBuilder for YieldSyncV1
 					// security_ticker
 					r#"
 						CREATE TABLE IF NOT EXISTS security_ticker (
+							id INT PRIMARY KEY AUTO_INCREMENT,
+
 							-- Foreign Key
 							security_cik VARCHAR(12) NOT NULL,
 
 							ticker VARCHAR(10) NOT NULL,
 
-							PRIMARY KEY (security_cik, ticker),
-
-							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
-						);
-					"#,
-					// security_exchange
-					r#"
-						CREATE TABLE IF NOT EXISTS security_exchange (
-							-- Foreign Key
-							security_cik VARCHAR(12) NOT NULL,
-
-							exchange VARCHAR(10) NOT NULL,
-
-							PRIMARY KEY (security_cik, exchange),
+							UNIQUE KEY uniq_security_ticker (security_cik, ticker),
 
 							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
 						);
@@ -380,6 +369,17 @@ impl DatabaseBuilder for YieldSyncV1
 
 				// Level 4 tables (foreign keys to level 3)
 				vec![
+					// security_exchange
+					r#"
+						CREATE TABLE IF NOT EXISTS security_exchange (
+							-- Foreign Key
+							security_ticker_id INT NOT NULL,
+
+							exchange VARCHAR(10) NOT NULL,
+
+							FOREIGN KEY (security_ticker_id) REFERENCES security_ticker(id) ON DELETE CASCADE
+						);
+					"#,
 					/*
 					* security_filing_earnings_per_share_basic
 					*
@@ -590,78 +590,88 @@ impl DatabaseBuilder for YieldSyncV1
 					;
 				"#,
 				/*
-				*
+				* Aggregated data for what is a "stock"
 				*/
 				r#"
 					CREATE OR REPLACE VIEW v_stock AS
 						SELECT
-						    s.cik,
+							s.cik,
 
-						    -- Legacy expected fields
-						    GROUP_CONCAT(DISTINCT st.ticker ORDER BY st.ticker SEPARATOR ',') AS symbol,
-						    GROUP_CONCAT(DISTINCT se.exchange ORDER BY se.exchange SEPARATOR ',') AS exchange,
+							st.ticker AS symbol,
+							se.exchange,
 
-						    a.industry,
-						    a.sector,
-						    a.name,
+							a.industry,
+							a.sector,
+							a.name,
 
-						    -- Company info
-						    s.business_street1 AS address,
-						    s.ceo,
-						    s.business_city AS city,
-						    s.business_state AS state,
-						    s.business_zip AS zip,
-						    s.business_country AS country,
-						    s.phone,
-						    s.website,
-						    s.description,
+							-- Company info
+							s.business_street1 AS address,
+							s.ceo,
+							s.business_city AS city,
+							s.business_state AS state,
+							s.business_zip AS zip,
+							s.business_country AS country,
+							s.phone,
+							s.website,
+							s.description,
 
-						    -- Employees / IPO
-						    s.full_time_employees,
-						    s.ipo_date,
+							-- Employees / IPO
+							s.full_time_employees,
+							s.ipo_date,
 
-						    -- Legacy-compatible placeholders
-						    NULL AS is_etf,
+							-- Legacy-compatible placeholders
+							NULL AS is_etf,
 
-						    -- Pricing
-						    s.price_on_refresh,
+							-- Pricing
+							s.price_on_refresh,
 
-						    -- Not implemented yet
-						    NULL AS share_class_shares_outstanding,
-						    NULL AS weighted_shares_outstanding,
+							-- Shares outstanding (from filings)
+							(
+								SELECT sfcs.shares_outstanding
+								FROM security_filing sf
+								JOIN security_filing_common_stock_shares_outstanding sfcs
+									ON sf.accession_number = sfcs.security_filing_accession_number
+								WHERE sf.security_cik = s.cik
+								ORDER BY sf.report_date DESC
+								LIMIT 1
+							) AS share_class_shares_outstanding,
 
-						    -- Timestamp equivalent
-						    a.updated_at AS refreshed_on
+							-- Not implemented yet
+							NULL AS weighted_shares_outstanding,
+
+							-- Timestamp equivalent
+							a.updated_at AS refreshed_on
 
 						FROM security s
+
 						JOIN asset a
-						    ON s.asset_id = a.id
+							ON s.asset_id = a.id
 
 						LEFT JOIN security_ticker st
-						    ON s.cik = st.security_cik
+							ON s.cik = st.security_cik
 
 						LEFT JOIN security_exchange se
-						    ON s.cik = se.security_cik
+							ON st.id = se.security_ticker_id
 
 						GROUP BY
-						    s.cik,
-						    a.industry,
-						    a.sector,
-						    a.name,
-						    s.business_street1,
-						    s.ceo,
-						    s.business_city,
-						    s.business_state,
-						    s.business_zip,
-						    s.business_country,
-						    s.phone,
-						    s.website,
-						    s.description,
-						    s.full_time_employees,
-						    s.ipo_date,
-						    s.price_on_refresh,
-						    a.updated_at
-						;
+							s.cik,
+							a.industry,
+							a.sector,
+							a.name,
+							s.business_street1,
+							s.ceo,
+							s.business_city,
+							s.business_state,
+							s.business_zip,
+							s.business_country,
+							s.phone,
+							s.website,
+							s.description,
+							s.full_time_employees,
+							s.ipo_date,
+							s.price_on_refresh,
+							a.updated_at
+					;
 				"#
 			],
 
