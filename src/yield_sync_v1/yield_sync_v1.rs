@@ -440,6 +440,14 @@ impl DatabaseBuilder for YieldSyncV1
 
 							common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
 
+							-- Prevent duplicate facts
+							CONSTRAINT uniq_accession_end_form
+							UNIQUE (
+								security_filing_accession_number,
+								end,
+								form
+							),
+
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
 							) ON DELETE CASCADE
@@ -468,7 +476,21 @@ impl DatabaseBuilder for YieldSyncV1
 							-- Foreign Key
 							security_filing_accession_number VARCHAR(20) NOT NULL,
 
-							shares_outstanding DECIMAL(20,2) NOT NULL,
+							end DATE NOT NULL,
+
+							filed DATE NOT NULL,
+
+							form VARCHAR(32) NOT NULL,
+
+							entity_common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
+
+							-- Prevent duplicate facts
+							CONSTRAINT uniq_accession_end_form
+							UNIQUE (
+								security_filing_accession_number,
+								end,
+								form
+							),
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -628,10 +650,10 @@ impl DatabaseBuilder for YieldSyncV1
 
 							-- Shares outstanding (from filings)
 							(
-								SELECT sfcs.shares_outstanding
+								SELECT sfcsso.common_stock_shares_outstanding
 								FROM security_filing sf
-								JOIN security_filing_common_stock_shares_outstanding sfcs
-									ON sf.accession_number = sfcs.security_filing_accession_number
+								JOIN security_filing_common_stock_shares_outstanding sfcsso
+									ON sf.accession_number = sfcsso.security_filing_accession_number
 								WHERE sf.security_cik = s.cik
 								ORDER BY sf.report_date DESC
 								LIMIT 1
