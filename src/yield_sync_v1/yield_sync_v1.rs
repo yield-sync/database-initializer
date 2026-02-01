@@ -303,10 +303,11 @@ impl DatabaseBuilder for YieldSyncV1
 
 							accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
-							form VARCHAR(10) NOT NULL,
+							form VARCHAR(32) NOT NULL,
 
 							filing_date DATE NOT NULL,
-							report_date DATE NOT NULL,
+
+							report_date DATE NULL,
 
 							acceptance DATETIME NOT NULL,
 
@@ -399,11 +400,9 @@ impl DatabaseBuilder for YieldSyncV1
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing_earnings_per_share_basic (
 							-- Foreign Key
-							security_filing_accession_number VARCHAR(12) NOT NULL,
+							security_filing_accession_number VARCHAR(20) NOT NULL,
 
 							earnings_per_share DECIMAL(12,6) DEFAULT NULL,
-
-							PRIMARY KEY (security_filing_accession_number),
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -431,11 +430,15 @@ impl DatabaseBuilder for YieldSyncV1
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing_common_stock_shares_outstanding (
 							-- Foreign Key
-							security_filing_accession_number VARCHAR(12) NOT NULL,
+							security_filing_accession_number VARCHAR(20) NOT NULL,
 
-							shares_outstanding DECIMAL(20,2) NOT NULL,
+							end DATE NOT NULL,
 
-							PRIMARY KEY (security_filing_accession_number),
+							filed DATE NOT NULL,
+
+							form VARCHAR(32) NOT NULL,
+
+							common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -463,11 +466,9 @@ impl DatabaseBuilder for YieldSyncV1
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing_entity_common_stock_shares_outstanding (
 							-- Foreign Key
-							security_filing_accession_number VARCHAR(12) NOT NULL,
+							security_filing_accession_number VARCHAR(20) NOT NULL,
 
 							shares_outstanding DECIMAL(20,2) NOT NULL,
-
-							PRIMARY KEY (security_filing_accession_number),
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -506,10 +507,10 @@ impl DatabaseBuilder for YieldSyncV1
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing_revenue_from_contract_with_customer (
 							-- Foreign Key
-							security_filing_accession_number VARCHAR(12) NOT NULL,
+							security_filing_accession_number VARCHAR(20) NOT NULL,
 
-							revenue_from_contract_with_customer_excluding_assessed_tax DECIMAL(20,2) NOT NULL,
-							revenue_from_contract_with_customer_including_assessed_tax DECIMAL(20,2) NOT NULL,
+							excluding_assessed_tax DECIMAL(20,2) NOT NULL,
+							including_assessed_tax DECIMAL(20,2) NOT NULL,
 
 							PRIMARY KEY (security_filing_accession_number),
 
@@ -573,8 +574,8 @@ impl DatabaseBuilder for YieldSyncV1
 							sf.accession_number,
 							sf.report_date AS actual_report_date,
 							sfepsb.earnings_per_share AS actual_eps,
-							sfrfcwc.revenue_from_contract_with_customer_including_assessed_tax AS actual_revenue_including_tax,
-							sfrfcwc.revenue_from_contract_with_customer_excluding_assessed_tax AS actual_revenue_excluding_tax,
+							sfrfcwc.including_assessed_tax AS actual_revenue_including_tax,
+							sfrfcwc.excluding_assessed_tax AS actual_revenue_excluding_tax,
 							seear.report_date AS estimated_report_date,
 							seear.eps_estimated AS estimated_eps,
 							seear.revenue_estimated AS estimated_revenue
