@@ -438,10 +438,14 @@ impl DatabaseBuilder for YieldSyncV1
 
 							form VARCHAR(32) NOT NULL,
 
+							fp VARCHAR(2) NOT NULL,
+
+							fy VARCHAR(4) NOT NULL,
+
 							common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
 
 							-- Prevent duplicate facts
-							CONSTRAINT uniq_accession_end_form
+							CONSTRAINT security_filing_accession_number_end_form
 							UNIQUE (
 								security_filing_accession_number,
 								end,
@@ -480,12 +484,16 @@ impl DatabaseBuilder for YieldSyncV1
 
 							filed DATE NOT NULL,
 
+							fp VARCHAR(2) NOT NULL,
+
+							fy VARCHAR(4) NOT NULL,
+
 							form VARCHAR(32) NOT NULL,
 
 							entity_common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
 
 							-- Prevent duplicate facts
-							CONSTRAINT uniq_accession_end_form
+							CONSTRAINT security_filing_accession_number_end_form
 							UNIQUE (
 								security_filing_accession_number,
 								end,
