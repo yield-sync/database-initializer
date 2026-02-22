@@ -24,6 +24,14 @@ impl DatabaseBuilder for YieldSyncV1
 			tables: vec![
 				// Level 0 tables (no foreign keys)
 				vec![
+					// sec_submission_file_hash
+					r#"
+						CREATE TABLE sec_submission_file_hash (
+							id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+							filename VARCHAR(1024) NOT NULL UNIQUE,
+							hash BINARY(32) NOT NULL
+						) ENGINE=InnoDB;
+					"#,
 					// industry
 					r#"
 						CREATE TABLE IF NOT EXISTS industry (industry VARCHAR(255) NOT NULL PRIMARY KEY);
