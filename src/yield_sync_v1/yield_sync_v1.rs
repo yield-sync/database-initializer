@@ -29,7 +29,7 @@ impl DatabaseBuilder for YieldSyncV1
 						CREATE TABLE sec_submission_file_hash (
 							id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
 							submission_file_name VARCHAR(1024) NOT NULL UNIQUE,
-							hash BINARY(32) NOT NULL
+							hash BINARY(64) NOT NULL
 						) ENGINE=InnoDB;
 					"#,
 					// industry
