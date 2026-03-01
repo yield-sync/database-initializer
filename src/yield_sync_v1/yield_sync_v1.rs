@@ -327,17 +327,19 @@ impl DatabaseBuilder for YieldSyncV1
 							INDEX idx_security_filing_report_date (report_date)
 						);
 					"#,
-					// security_ticker
+					// security_exchange_ticker
 					r#"
-						CREATE TABLE IF NOT EXISTS security_ticker (
+						CREATE TABLE IF NOT EXISTS security_exchange_ticker (
 							id INT PRIMARY KEY AUTO_INCREMENT,
 
 							-- Foreign Key
 							security_cik VARCHAR(12) NOT NULL,
 
+							exchange VARCHAR(10) NOT NULL,
+
 							ticker VARCHAR(10) NOT NULL,
 
-							UNIQUE KEY uniq_security_ticker (security_cik, ticker),
+							UNIQUE KEY uniq_exchange_ticker (exchange, ticker),
 
 							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
 						);
@@ -378,17 +380,6 @@ impl DatabaseBuilder for YieldSyncV1
 
 				// Level 4 tables (foreign keys to level 3)
 				vec![
-					// security_exchange
-					r#"
-						CREATE TABLE IF NOT EXISTS security_exchange (
-							-- Foreign Key
-							security_ticker_id INT NOT NULL,
-
-							exchange VARCHAR(10) NOT NULL,
-
-							FOREIGN KEY (security_ticker_id) REFERENCES security_ticker(id) ON DELETE CASCADE
-						);
-					"#,
 					/*
 					* security_filing_earnings_per_share_basic
 					*
@@ -637,7 +628,7 @@ impl DatabaseBuilder for YieldSyncV1
 							s.cik,
 
 							st.ticker AS symbol,
-							se.exchange,
+							st.exchange,
 
 							a.industry,
 							a.sector,
@@ -686,11 +677,8 @@ impl DatabaseBuilder for YieldSyncV1
 						JOIN asset a
 							ON s.asset_id = a.id
 
-						LEFT JOIN security_ticker st
+						LEFT JOIN security_exchange_ticker st
 							ON s.cik = st.security_cik
-
-						LEFT JOIN security_exchange se
-							ON st.id = se.security_ticker_id
 
 						ORDER BY s.cik, st.ticker
 					;
