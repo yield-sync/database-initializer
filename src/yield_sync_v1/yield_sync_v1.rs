@@ -438,7 +438,7 @@ impl DatabaseBuilder for YieldSyncV1
 
 							fy VARCHAR(4) NOT NULL,
 
-							common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
+							val DECIMAL(20,2) NOT NULL,
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -477,7 +477,7 @@ impl DatabaseBuilder for YieldSyncV1
 
 							form VARCHAR(32) NOT NULL,
 
-							entity_common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
+							val DECIMAL(20,2) NOT NULL,
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -625,8 +625,8 @@ impl DatabaseBuilder for YieldSyncV1
 							sf.report_date,
 
 						COALESCE(
-							sfcsso.common_stock_shares_outstanding,
-							sfecso.entity_common_stock_shares_outstanding
+							sfcsso.val,
+							sfecso.val
 						) AS shares_outstanding
 
 						FROM security_filing sf
