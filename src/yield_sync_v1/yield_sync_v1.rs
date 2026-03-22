@@ -416,7 +416,7 @@ impl DatabaseBuilder for YieldSyncV1
 					*
 					* Example SEC Object
 					*
-						"facts.us-gaap.CommonStockSharesOutstanding[0]": {
+						"facts.us-gaap.CommonStockSharesOutstanding.units.shares[0]": {
 							"end": "2008-09-27",
 							"val": 888325973,
 							"accn": "0001193125-09-153165",
@@ -427,9 +427,9 @@ impl DatabaseBuilder for YieldSyncV1
 						}
 					*/
 					r#"
-						CREATE TABLE IF NOT EXISTS security_filing_common_stock_shares_outstanding (
+						CREATE TABLE security_filing_common_stock_shares_outstanding (
 							-- Foreign Key
-							security_filing_accession_number VARCHAR(20) NOT NULL,
+							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 							end DATE NOT NULL,
 
@@ -442,14 +442,6 @@ impl DatabaseBuilder for YieldSyncV1
 							fy VARCHAR(4) NOT NULL,
 
 							common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
-
-							-- Prevent duplicate facts
-							CONSTRAINT security_filing_accession_number_end_form
-							UNIQUE (
-								security_filing_accession_number,
-								end,
-								form
-							),
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -464,7 +456,7 @@ impl DatabaseBuilder for YieldSyncV1
 					*
 					* Example SEC Object
 					*
-						"facts.us-gaap.EntityCommonStockSharesOutstanding[0]" {
+						"facts.dei.EntityCommonStockSharesOutstanding.units.shares[0]" {
 							"end": "2008-09-27",
 							"val": 888325973,
 							"accn": "0001193125-09-153165",
@@ -477,7 +469,7 @@ impl DatabaseBuilder for YieldSyncV1
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing_entity_common_stock_shares_outstanding (
 							-- Foreign Key
-							security_filing_accession_number VARCHAR(20) NOT NULL,
+							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 							end DATE NOT NULL,
 
@@ -490,14 +482,6 @@ impl DatabaseBuilder for YieldSyncV1
 							form VARCHAR(32) NOT NULL,
 
 							entity_common_stock_shares_outstanding DECIMAL(20,2) NOT NULL,
-
-							-- Prevent duplicate facts
-							CONSTRAINT security_filing_accession_number_end_form
-							UNIQUE (
-								security_filing_accession_number,
-								end,
-								form
-							),
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
