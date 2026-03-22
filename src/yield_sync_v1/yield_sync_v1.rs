@@ -654,9 +654,7 @@ impl DatabaseBuilder for YieldSyncV1
 								ROW_NUMBER() OVER (
 									PARTITION BY
 										vss.security_cik
-									ORDER BY
-										vss.report_date
-									DESC
+									ORDER BY vss.report_date DESC
 								) AS rn
 							FROM v_security_shares_outstanding vss
 							WHERE vss.shares_outstanding IS NOT NULL
