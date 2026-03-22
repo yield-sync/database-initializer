@@ -303,6 +303,54 @@ impl DatabaseBuilder for YieldSyncV1
 							FOREIGN KEY (cryptocurrency_id) REFERENCES cryptocurrency(coingecko_id) ON DELETE CASCADE
 						);
 					"#,
+					// security_exchange_ticker
+					r#"
+						CREATE TABLE IF NOT EXISTS security_exchange_ticker (
+							id INT PRIMARY KEY AUTO_INCREMENT,
+
+							security_cik VARCHAR(12) NOT NULL,
+
+							exchange VARCHAR(10) NOT NULL,
+
+							ticker VARCHAR(10) NOT NULL,
+
+							UNIQUE KEY uniq_exchange_ticker (exchange, ticker),
+
+							-- Foreign Key
+							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
+						);
+					"#,
+					/*
+					* security_estimated_earnings_and_revenue
+					*
+					* This data is not provided by the SEC. This must be retrived from a third-party source.
+					*
+					* @notice Example Massive Inc. API response:
+						{
+							 "symbol": "NVDA",
+							 "date": "2025-05-28",
+							 "epsActual": 0.81,
+							 "epsEstimated": 0.737,
+							 "revenueActual": 44062000000,
+							 "revenueEstimated": 43334160366,
+							 "lastUpdated": "2025-08-22"
+						}
+					*/
+					r#"
+						CREATE TABLE IF NOT EXISTS security_estimated_earnings_and_revenue (
+							security_cik VARCHAR(12) NOT NULL,
+
+							report_date DATE NOT NULL,
+
+							eps_estimated DECIMAL(12,6) DEFAULT NULL,
+
+							revenue_estimated BIGINT DEFAULT NULL,
+
+							PRIMARY KEY (security_cik, report_date),
+
+							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
+						);
+					"#,
 					// security_filing
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing (
@@ -327,55 +375,6 @@ impl DatabaseBuilder for YieldSyncV1
 							INDEX idx_security_filing_report_date (report_date)
 						);
 					"#,
-					// security_exchange_ticker
-					r#"
-						CREATE TABLE IF NOT EXISTS security_exchange_ticker (
-							id INT PRIMARY KEY AUTO_INCREMENT,
-
-							-- Foreign Key
-							security_cik VARCHAR(12) NOT NULL,
-
-							exchange VARCHAR(10) NOT NULL,
-
-							ticker VARCHAR(10) NOT NULL,
-
-							UNIQUE KEY uniq_exchange_ticker (exchange, ticker),
-
-							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
-						);
-					"#,
-					/*
-					* security_estimated_earnings_and_revenue
-					*
-					* This data is not provided by the SEC. This must be retrived from a third-party source.
-					*
-					* @notice Example Massive Inc. API response:
-						{
-							 "symbol": "NVDA",
-							 "date": "2025-05-28",
-							 "epsActual": 0.81,
-							 "epsEstimated": 0.737,
-							 "revenueActual": 44062000000,
-							 "revenueEstimated": 43334160366,
-							 "lastUpdated": "2025-08-22"
-						}
-					*/
-					r#"
-						CREATE TABLE IF NOT EXISTS security_estimated_earnings_and_revenue (
-							-- Foreign Key
-							security_cik VARCHAR(12) NOT NULL,
-
-							report_date DATE NOT NULL,
-
-							eps_estimated DECIMAL(12,6) DEFAULT NULL,
-
-							revenue_estimated BIGINT DEFAULT NULL,
-
-							PRIMARY KEY (security_cik, report_date),
-
-							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
-						);
-					"#,
 				],
 
 				// Level 4 tables (foreign keys to level 3)
@@ -398,7 +397,6 @@ impl DatabaseBuilder for YieldSyncV1
 					*/
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing_earnings_per_share_basic (
-							-- Foreign Key
 							security_filing_accession_number VARCHAR(20) NOT NULL,
 
 							earnings_per_share DECIMAL(12,6) DEFAULT NULL,
@@ -428,7 +426,6 @@ impl DatabaseBuilder for YieldSyncV1
 					*/
 					r#"
 						CREATE TABLE security_filing_common_stock_shares_outstanding (
-							-- Foreign Key
 							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 							end DATE NOT NULL,
@@ -468,7 +465,6 @@ impl DatabaseBuilder for YieldSyncV1
 					*/
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing_entity_common_stock_shares_outstanding (
-							-- Foreign Key
 							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 							end DATE NOT NULL,
@@ -557,7 +553,8 @@ impl DatabaseBuilder for YieldSyncV1
 				// Before Update - portfolio_asset
 				r#"
 					CREATE TRIGGER IF NOT EXISTS before_update_portfolio_asset
-					BEFORE UPDATE ON portfolio_asset
+					BEFORE UPDATE ON
+						portfolio_asset
 					FOR EACH ROW
 					BEGIN
 						DECLARE total_allocation DECIMAL(5,2);
@@ -566,7 +563,7 @@ impl DatabaseBuilder for YieldSyncV1
 						INTO total_allocation
 						FROM portfolio_asset
 						WHERE portfolio_id = NEW.portfolio_id
-						  AND id != OLD.id;
+						AND id != OLD.id;
 
 						IF total_allocation + NEW.percent_allocation > 100 THEN
 							SIGNAL SQLSTATE '45000'
@@ -593,14 +590,28 @@ impl DatabaseBuilder for YieldSyncV1
 							seear.eps_estimated AS estimated_eps,
 							seear.revenue_estimated AS estimated_revenue
 						FROM security s
-						LEFT JOIN security_filing sf
-							ON s.cik = sf.security_cik
-						LEFT JOIN security_filing_earnings_per_share_basic sfepsb
-							ON sf.accession_number = sfepsb.security_filing_accession_number
-						LEFT JOIN security_filing_revenue_from_contract_with_customer sfrfcwc
-							ON sf.accession_number = sfrfcwc.security_filing_accession_number
-						LEFT JOIN security_estimated_earnings_and_revenue seear
-							ON s.cik = seear.security_cik AND sf.report_date = seear.report_date
+
+						LEFT JOIN
+							security_filing sf
+						ON
+							s.cik = sf.security_cik
+
+						LEFT JOIN
+							security_filing_earnings_per_share_basic sfepsb
+						ON
+							sf.accession_number = sfepsb.security_filing_accession_number
+
+						LEFT JOIN
+							security_filing_revenue_from_contract_with_customer sfrfcwc
+						ON
+							sf.accession_number = sfrfcwc.security_filing_accession_number
+
+						LEFT JOIN
+							security_estimated_earnings_and_revenue seear
+						ON
+							s.cik = seear.security_cik
+						AND
+							sf.report_date = seear.report_date
 					;
 				"#,
 				/*
@@ -641,8 +652,11 @@ impl DatabaseBuilder for YieldSyncV1
 							SELECT
 								vss.*,
 								ROW_NUMBER() OVER (
-									PARTITION BY vss.security_cik
-									ORDER BY vss.report_date DESC
+									PARTITION BY
+										vss.security_cik
+									ORDER BY
+										vss.report_date
+									DESC
 								) AS rn
 							FROM v_security_shares_outstanding vss
 							WHERE vss.shares_outstanding IS NOT NULL
