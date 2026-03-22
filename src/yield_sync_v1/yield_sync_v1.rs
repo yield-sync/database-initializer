@@ -604,6 +604,53 @@ impl DatabaseBuilder for YieldSyncV1
 					;
 				"#,
 				/*
+				* Security shares outstanding (from filings)
+				*/
+				r#"
+					CREATE OR REPLACE VIEW v_security_shares_outstanding AS
+						SELECT
+							sf.security_cik,
+							sf.accession_number,
+							sf.report_date,
+
+						COALESCE(
+							sfcsso.common_stock_shares_outstanding,
+							sfecso.entity_common_stock_shares_outstanding
+						) AS shares_outstanding
+
+						FROM security_filing sf
+
+						LEFT JOIN
+							security_filing_common_stock_shares_outstanding sfcsso
+						ON
+							sf.accession_number = sfcsso.security_filing_accession_number
+
+						LEFT JOIN
+							security_filing_entity_common_stock_shares_outstanding sfecso
+						ON
+							sf.accession_number = sfecso.security_filing_accession_number
+					;
+				"#,
+				/*
+				* Security shares outstanding (latest)
+				*/
+				r#"
+					CREATE OR REPLACE VIEW v_security_shares_outstanding_latest AS
+						SELECT t.*
+						FROM (
+							SELECT
+								vss.*,
+								ROW_NUMBER() OVER (
+									PARTITION BY vss.security_cik
+									ORDER BY vss.report_date DESC
+								) AS rn
+							FROM v_security_shares_outstanding vss
+							WHERE vss.shares_outstanding IS NOT NULL
+						) t
+						WHERE t.rn = 1
+					;
+				"#,
+				/*
 				* Aggregated data for what is a "stock"
 				*/
 				r#"
@@ -639,16 +686,8 @@ impl DatabaseBuilder for YieldSyncV1
 							-- Pricing
 							s.price_on_refresh,
 
-							-- Shares outstanding (from filings)
-							(
-								SELECT sfcsso.common_stock_shares_outstanding
-								FROM security_filing sf
-								JOIN security_filing_common_stock_shares_outstanding sfcsso
-									ON sf.accession_number = sfcsso.security_filing_accession_number
-								WHERE sf.security_cik = s.cik
-								ORDER BY sf.report_date DESC
-								LIMIT 1
-							) AS share_class_shares_outstanding,
+							-- Shares outstanding
+							vssol.shares_outstanding AS share_class_shares_outstanding,
 
 							-- Not implemented yet
 							NULL AS weighted_shares_outstanding,
@@ -661,8 +700,15 @@ impl DatabaseBuilder for YieldSyncV1
 						JOIN asset a
 							ON s.asset_id = a.id
 
-						LEFT JOIN security_exchange_ticker st
-							ON s.cik = st.security_cik
+						LEFT JOIN
+							v_security_shares_outstanding_latest vssol
+						ON
+							vssol.security_cik = s.cik
+
+						LEFT JOIN
+							security_exchange_ticker st
+						ON
+							s.cik = st.security_cik
 
 						ORDER BY s.cik, st.ticker
 					;
