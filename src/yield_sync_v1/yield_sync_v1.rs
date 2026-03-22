@@ -372,7 +372,8 @@ impl DatabaseBuilder for YieldSyncV1
 							-- Indexes
 							INDEX idx_security_filing_form (form),
 							INDEX idx_security_filing_filing_date (filing_date),
-							INDEX idx_security_filing_report_date (report_date)
+							INDEX idx_security_filing_report_date (report_date),
+							INDEX idx_security_filing_cik_report_date (security_cik, report_date)
 						);
 					"#,
 				],
@@ -623,6 +624,7 @@ impl DatabaseBuilder for YieldSyncV1
 							sf.security_cik,
 							sf.accession_number,
 							sf.report_date,
+							sf.filing_date,
 
 						COALESCE(
 							sfcsso.val,
@@ -654,7 +656,9 @@ impl DatabaseBuilder for YieldSyncV1
 								ROW_NUMBER() OVER (
 									PARTITION BY
 										vss.security_cik
-									ORDER BY vss.report_date DESC
+									ORDER BY
+									    COALESCE(vss.report_date, vss.filing_date) DESC,
+									    vss.accession_number DESC
 								) AS rn
 							FROM v_security_shares_outstanding vss
 							WHERE vss.shares_outstanding IS NOT NULL
