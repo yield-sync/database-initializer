@@ -370,10 +370,10 @@ impl DatabaseBuilder for YieldSyncV1
 							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
 							-- Indexes
-							INDEX idx_security_filing_form (form),
-							INDEX idx_security_filing_filing_date (filing_date),
-							INDEX idx_security_filing_report_date (report_date),
-							INDEX idx_security_filing_cik_report_date (security_cik, report_date)
+							INDEX idx_filing_form (form),
+							INDEX idx_filing_filing_date (filing_date),
+							INDEX idx_filing_report_date (report_date),
+							INDEX idx_filing_cik_report_date (security_cik, report_date)
 						);
 					"#,
 				],
@@ -381,7 +381,7 @@ impl DatabaseBuilder for YieldSyncV1
 				// Level 4 tables (foreign keys to level 3)
 				vec![
 					/*
-					* security_filing_earnings_per_share_basic
+					* filing_earnings_per_share_basic
 					*
 					* Example SEC Object
 					*
@@ -397,7 +397,7 @@ impl DatabaseBuilder for YieldSyncV1
 						}
 					*/
 					r#"
-						CREATE TABLE IF NOT EXISTS security_filing_earnings_per_share_basic (
+						CREATE TABLE IF NOT EXISTS filing_earnings_per_share_basic (
 							security_filing_accession_number VARCHAR(20) NOT NULL,
 
 							earnings_per_share DECIMAL(12,6) DEFAULT NULL,
@@ -426,7 +426,7 @@ impl DatabaseBuilder for YieldSyncV1
 						}
 					*/
 					r#"
-						CREATE TABLE security_filing_common_stock_shares_outstanding (
+						CREATE TABLE IF NOT EXISTS filing_common_stock_shares_outstanding (
 							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 							end DATE NOT NULL,
@@ -465,7 +465,7 @@ impl DatabaseBuilder for YieldSyncV1
 						}
 					*/
 					r#"
-						CREATE TABLE IF NOT EXISTS security_filing_entity_common_stock_shares_outstanding (
+						CREATE TABLE IF NOT EXISTS filing_entity_common_stock_shares_outstanding (
 							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 							end DATE NOT NULL,
@@ -486,7 +486,7 @@ impl DatabaseBuilder for YieldSyncV1
 						);
 					"#,
 					/*
-					* security_filing_revenue_from_contract_with_customer
+					* filing_revenue_from_contract_with_customer
 					*
 					* Includes with and without assessed tax
 					*
@@ -515,14 +515,12 @@ impl DatabaseBuilder for YieldSyncV1
 						}
 					*/
 					r#"
-						CREATE TABLE IF NOT EXISTS security_filing_revenue_from_contract_with_customer (
+						CREATE TABLE IF NOT EXISTS filing_revenue_from_contract_with_customer (
 							-- Foreign Key
-							security_filing_accession_number VARCHAR(20) NOT NULL,
+							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 							excluding_assessed_tax DECIMAL(20,2) NOT NULL,
 							including_assessed_tax DECIMAL(20,2) NOT NULL,
-
-							PRIMARY KEY (security_filing_accession_number),
 
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
@@ -584,9 +582,9 @@ impl DatabaseBuilder for YieldSyncV1
 							s.cik AS security_cik,
 							sf.accession_number,
 							sf.report_date AS actual_report_date,
-							sfepsb.earnings_per_share AS actual_eps,
-							sfrfcwc.including_assessed_tax AS actual_revenue_including_tax,
-							sfrfcwc.excluding_assessed_tax AS actual_revenue_excluding_tax,
+							fepsb.earnings_per_share AS actual_eps,
+							frfcwc.including_assessed_tax AS actual_revenue_including_tax,
+							frfcwc.excluding_assessed_tax AS actual_revenue_excluding_tax,
 							seear.report_date AS estimated_report_date,
 							seear.eps_estimated AS estimated_eps,
 							seear.revenue_estimated AS estimated_revenue
@@ -598,14 +596,14 @@ impl DatabaseBuilder for YieldSyncV1
 							s.cik = sf.security_cik
 
 						LEFT JOIN
-							security_filing_earnings_per_share_basic sfepsb
+							filing_earnings_per_share_basic fepsb
 						ON
-							sf.accession_number = sfepsb.security_filing_accession_number
+							sf.accession_number = fepsb.security_filing_accession_number
 
 						LEFT JOIN
-							security_filing_revenue_from_contract_with_customer sfrfcwc
+							filing_revenue_from_contract_with_customer frfcwc
 						ON
-							sf.accession_number = sfrfcwc.security_filing_accession_number
+							sf.accession_number = frfcwc.security_filing_accession_number
 
 						LEFT JOIN
 							security_estimated_earnings_and_revenue seear
@@ -627,21 +625,21 @@ impl DatabaseBuilder for YieldSyncV1
 							sf.filing_date,
 
 						COALESCE(
-							sfcsso.val,
-							sfecso.val
+							fcsso.val,
+							fecso.val
 						) AS shares_outstanding
 
 						FROM security_filing sf
 
 						LEFT JOIN
-							security_filing_common_stock_shares_outstanding sfcsso
+							filing_common_stock_shares_outstanding fcsso
 						ON
-							sf.accession_number = sfcsso.security_filing_accession_number
+							sf.accession_number = fcsso.security_filing_accession_number
 
 						LEFT JOIN
-							security_filing_entity_common_stock_shares_outstanding sfecso
+							filing_entity_common_stock_shares_outstanding fecso
 						ON
-							sf.accession_number = sfecso.security_filing_accession_number
+							sf.accession_number = fecso.security_filing_accession_number
 					;
 				"#,
 				/*
