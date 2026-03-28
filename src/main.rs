@@ -68,11 +68,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	// Execute tables by level (respecting foreign key dependencies)
 	for (level, tables) in database_definition.tables.iter().enumerate()
 	{
-		println!("Creating level {} tables..", level);
+		println!("Executing level {} CREATE TABLE SQL commands..", level);
 
 		for (i, sql) in tables.iter().enumerate()
 		{
-			print!("\tExecuting level {} table {}/{}: ", level, i + 1, tables.len());
+			print!("\tExecuting {}/{}: ", i + 1, tables.len());
 
 			match db_connection.query_drop(sql)
 			{
@@ -100,11 +100,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 
 	// Execute triggers
-	println!("Creating triggers..");
+	println!("EXECUTE CREATE TRIGGER SQL Commands..");
 
 	for (i, sql) in database_definition.triggers.iter().enumerate()
 	{
-		println!("\tExecuting trigger {}/{}", i + 1, database_definition.triggers.len());
+		println!("\tExecuting {}/{}", i + 1, database_definition.triggers.len());
 
 		db_connection.query_drop(sql).map_err(
 			|e| format!("Failed to create trigger {}/{}: {}", i + 1, database_definition.triggers.len(), e)
@@ -112,15 +112,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	}
 
 	// Execute views
-	println!("Creating views..");
+	println!("Executing CREATE VIEW SQL commands..");
 
-	for (i, sql) in database_definition.views.iter().enumerate()
+	// Execute view creations by level
+	for (level, views) in database_definition.views.iter().enumerate()
 	{
-		println!("\tExecuting view {}/{}", i + 1, database_definition.views.len());
+		println!("Executing level {} CREATE VIEW SQL commands..", level);
 
-		db_connection.query_drop(sql).map_err(
-			|e| format!("Failed to create view {}/{}: {}", i + 1, database_definition.views.len(), e)
-		)?;
+		for (i, sql) in views.iter().enumerate()
+		{
+			println!("\tExecuting {}/{}: ", i + 1, views.len());
+
+			db_connection.query_drop(sql).map_err(
+				|e| format!(
+					"Failed to execute CREATE VIEW SQL command {}/{}: {}",
+					i + 1,
+					database_definition.views.len(),
+					e
+				)
+			)?;
+		}
 	}
 
 	// Execute initial data scripts

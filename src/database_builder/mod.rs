@@ -18,7 +18,7 @@ pub struct DatabaseDefinition
    	pub triggers: Vec<&'static str>,
 
 	// Views are defined AFTER tables + triggers created
-   	pub views: Vec<&'static str>,
+   	pub views: Vec<Vec<&'static str>>,
 
 	// Initial data inserted AFTER tables + triggers + views created
    	pub initial_data: Vec<&'static str>,

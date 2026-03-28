@@ -387,6 +387,43 @@ impl DatabaseBuilder for YieldSyncV1
 						);
 					"#,
 					/*
+					* filing_assets
+					*
+					* This is the sum of AssetsCurrent and AssetsNonCurrent
+					*
+					* Example SEC Object
+					*
+						"facts.us-gaap.Assets.units.USD[0]": {
+							"end": "2008-09-27",
+							"val": 39572000000,
+							"accn": "0001193125-09-153165",
+							"fy": 2009,
+							"fp": "Q3",
+							"form": "10-Q",
+							"filed": "2009-07-22"
+						},
+					 */
+					r#"
+						CREATE TABLE IF NOT EXISTS filing_assets (
+							security_filing_accession_number VARCHAR(20) NOT NULL,
+							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+								accession_number
+							) ON DELETE CASCADE,
+
+							end DATE NOT NULL,
+
+							filed DATE NOT NULL,
+
+							form VARCHAR(32) NOT NULL,
+
+							fp VARCHAR(2) NOT NULL,
+
+							fy VARCHAR(4) NOT NULL,
+
+							val DECIMAL(20,2) NOT NULL
+						);
+					"#,
+					/*
 					* security_common_stock_shares_outstanding
 					*
 					* If not returned, then the value from the security_entity_common_stock_shares_outstanding table should
@@ -548,160 +585,211 @@ impl DatabaseBuilder for YieldSyncV1
 			],
 
 			views: vec![
-				/*
-				* Computed value
-				*/
-				r#"
-					CREATE OR REPLACE VIEW v_security_estimated_and_actual_earnings_and_revenue AS
-						SELECT
-							s.cik AS security_cik,
-							sf.accession_number,
-							sf.report_date AS actual_report_date,
-							fepsb.earnings_per_share AS actual_eps,
-							frfcwc.including_assessed_tax AS actual_revenue_including_tax,
-							frfcwc.excluding_assessed_tax AS actual_revenue_excluding_tax,
-							seear.report_date AS estimated_report_date,
-							seear.eps_estimated AS estimated_eps,
-							seear.revenue_estimated AS estimated_revenue
-						FROM security s
-
-						LEFT JOIN
-							security_filing sf
-						ON
-							s.cik = sf.security_cik
-
-						LEFT JOIN
-							filing_earnings_per_share_basic fepsb
-						ON
-							sf.accession_number = fepsb.security_filing_accession_number
-
-						LEFT JOIN
-							filing_revenue_from_contract_with_customer frfcwc
-						ON
-							sf.accession_number = frfcwc.security_filing_accession_number
-
-						LEFT JOIN
-							security_estimated_earnings_and_revenue seear
-						ON
-							s.cik = seear.security_cik
-						AND
-							sf.report_date = seear.report_date
-					;
-				"#,
-				/*
-				* Security shares outstanding (from filings)
-				*/
-				r#"
-					CREATE OR REPLACE VIEW v_security_shares_outstanding AS
-						SELECT
-							sf.security_cik,
-							sf.accession_number,
-							sf.report_date,
-							sf.filing_date,
-
-						COALESCE(
-							fcsso.val,
-							fecso.val
-						) AS shares_outstanding
-
-						FROM security_filing sf
-
-						LEFT JOIN
-							filing_common_stock_shares_outstanding fcsso
-						ON
-							sf.accession_number = fcsso.security_filing_accession_number
-
-						LEFT JOIN
-							filing_entity_common_stock_shares_outstanding fecso
-						ON
-							sf.accession_number = fecso.security_filing_accession_number
-					;
-				"#,
-				/*
-				* Security shares outstanding (latest)
-				*/
-				r#"
-					CREATE OR REPLACE VIEW v_security_shares_outstanding_latest AS
-						SELECT t.*
-						FROM (
+				// Level 0 views (no reliance on views)
+				vec![
+					/*
+					* Computed value
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_security_estimated_and_actual_earnings_and_revenue AS
 							SELECT
-								vss.*,
-								ROW_NUMBER() OVER (
-									PARTITION BY
-										vss.security_cik
-									ORDER BY
-									    COALESCE(vss.report_date, vss.filing_date) DESC,
-									    vss.accession_number DESC
-								) AS rn
-							FROM v_security_shares_outstanding vss
-							WHERE vss.shares_outstanding IS NOT NULL
-						) t
-						WHERE t.rn = 1
-					;
-				"#,
-				/*
-				* Aggregated data for what is a "stock"
-				*/
-				r#"
-					CREATE OR REPLACE VIEW v_stock AS
-						SELECT
-							s.cik,
+								s.cik AS security_cik,
+								sf.accession_number,
+								sf.report_date AS actual_report_date,
+								fepsb.earnings_per_share AS actual_eps,
+								frfcwc.including_assessed_tax AS actual_revenue_including_tax,
+								frfcwc.excluding_assessed_tax AS actual_revenue_excluding_tax,
+								seear.report_date AS estimated_report_date,
+								seear.eps_estimated AS estimated_eps,
+								seear.revenue_estimated AS estimated_revenue
+							FROM security s
 
-							st.ticker AS symbol,
-							st.exchange,
+							LEFT JOIN
+								security_filing sf
+							ON
+								s.cik = sf.security_cik
 
-							a.industry,
-							a.sector,
-							a.name,
+							LEFT JOIN
+								filing_earnings_per_share_basic fepsb
+							ON
+								sf.accession_number = fepsb.security_filing_accession_number
 
-							-- Company info
-							s.business_street1 AS address,
-							s.ceo,
-							s.business_city AS city,
-							s.business_state AS state,
-							s.business_zip AS zip,
-							s.business_country AS country,
-							s.phone,
-							s.website,
-							s.description,
+							LEFT JOIN
+								filing_revenue_from_contract_with_customer frfcwc
+							ON
+								sf.accession_number = frfcwc.security_filing_accession_number
 
-							-- Employees / IPO
-							s.full_time_employees,
-							s.ipo_date,
+							LEFT JOIN
+								security_estimated_earnings_and_revenue seear
+							ON
+								s.cik = seear.security_cik
+							AND
+								sf.report_date = seear.report_date
+						;
+					"#,
+					/*
+					* Security assets
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_security_assets AS
+							SELECT
+								sf.security_cik,
+								sf.accession_number,
+								sf.report_date,
+								sf.filing_date,
+								fa.val AS assets
 
-							-- Legacy-compatible placeholders
-							NULL AS is_etf,
+							FROM security_filing sf
 
-							-- Pricing
-							s.price_on_refresh,
+							LEFT JOIN
+								filing_assets fa
+							ON
+								sf.accession_number = fa.security_filing_accession_number
+						;
+					"#,
+					/*
+					* Security shares outstanding (from filings)
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_security_shares_outstanding AS
+							SELECT
+								sf.security_cik,
+								sf.accession_number,
+								sf.report_date,
+								sf.filing_date,
 
-							-- Shares outstanding
-							vssol.shares_outstanding AS share_class_shares_outstanding,
+							COALESCE(
+								fcsso.val,
+								fecsso.val
+							) AS shares_outstanding
 
-							-- Not implemented yet
-							NULL AS weighted_shares_outstanding,
+							FROM security_filing sf
 
-							-- Timestamp equivalent
-							a.updated_at AS refreshed_on
+							LEFT JOIN
+								filing_common_stock_shares_outstanding fcsso
+							ON
+								sf.accession_number = fcsso.security_filing_accession_number
 
-						FROM security s
+							LEFT JOIN
+								filing_entity_common_stock_shares_outstanding fecsso
+							ON
+								sf.accession_number = fecsso.security_filing_accession_number
+						;
+					"#,
+				],
+				// Level 1 views (reliance on level 0 views)
+				vec![
+					/*
+					* Security assets (latest)
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_security_assets_latest AS
+							SELECT t.*
+							FROM (
+								SELECT
+									vsa.*,
+									ROW_NUMBER() OVER (
+										PARTITION BY
+											vsa.security_cik
+										ORDER BY
+										    COALESCE(vsa.report_date, vsa.filing_date) DESC,
+										    vsa.accession_number DESC
+									) AS rn
+								FROM v_security_assets vsa
+								WHERE vsa.assets IS NOT NULL
+							) t
+							WHERE t.rn = 1
+						;
+					"#,
+					/*
+					* Security shares outstanding (latest)
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_security_shares_outstanding_latest AS
+							SELECT t.*
+							FROM (
+								SELECT
+									vss.*,
+									ROW_NUMBER() OVER (
+										PARTITION BY
+											vss.security_cik
+										ORDER BY
+										    COALESCE(vss.report_date, vss.filing_date) DESC,
+										    vss.accession_number DESC
+									) AS rn
+								FROM v_security_shares_outstanding vss
+								WHERE vss.shares_outstanding IS NOT NULL
+							) t
+							WHERE t.rn = 1
+						;
+					"#,
+				],
+				// Level 2 views (reliance on level 1 views)
+				vec![
+					/*
+					* Aggregated data for what is a "stock"
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_stock AS
+							SELECT
+								s.cik,
 
-						JOIN asset a
-							ON s.asset_id = a.id
+								st.ticker AS symbol,
+								st.exchange,
 
-						LEFT JOIN
-							v_security_shares_outstanding_latest vssol
-						ON
-							vssol.security_cik = s.cik
+								a.industry,
+								a.sector,
+								a.name,
 
-						LEFT JOIN
-							security_exchange_ticker st
-						ON
-							s.cik = st.security_cik
+								-- Company info
+								s.business_street1 AS address,
+								s.ceo,
+								s.business_city AS city,
+								s.business_state AS state,
+								s.business_zip AS zip,
+								s.business_country AS country,
+								s.phone,
+								s.website,
+								s.description,
 
-						ORDER BY s.cik, st.ticker
-					;
-				"#
+								-- Employees / IPO
+								s.full_time_employees,
+								s.ipo_date,
+
+								-- Legacy-compatible placeholders
+								NULL AS is_etf,
+
+								-- Pricing
+								s.price_on_refresh,
+
+								-- Shares outstanding
+								vssol.shares_outstanding AS share_class_shares_outstanding,
+
+								-- Not implemented yet
+								NULL AS weighted_shares_outstanding,
+
+								-- Timestamp equivalent
+								a.updated_at AS refreshed_on
+
+							FROM security s
+
+							JOIN asset a
+								ON s.asset_id = a.id
+
+							LEFT JOIN
+								v_security_shares_outstanding_latest vssol
+							ON
+								vssol.security_cik = s.cik
+
+							LEFT JOIN
+								security_exchange_ticker st
+							ON
+								s.cik = st.security_cik
+
+							ORDER BY s.cik, st.ticker
+						;
+					"#
+				],
 			],
 
 			initial_data: vec![
