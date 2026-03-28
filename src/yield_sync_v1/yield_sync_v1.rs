@@ -69,67 +69,59 @@ impl DatabaseBuilder for YieldSyncV1
 					// asset
 					r#"
 						CREATE TABLE IF NOT EXISTS asset (
-							-- Foreign Keys
-							industry VARCHAR(255) NOT NULL,
-							sector VARCHAR(255) NOT NULL,
-
 							id INT AUTO_INCREMENT PRIMARY KEY,
+
+							industry VARCHAR(255) NOT NULL,
+							FOREIGN KEY (industry) REFERENCES industry(industry) ON DELETE CASCADE,
+
+							sector VARCHAR(255) NOT NULL,
+							FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE,
 
 							name VARCHAR(255) NOT NULL,
 							type VARCHAR(20) NOT NULL CHECK (type IN ('security','cryptocurrency')),
 
-							updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-
-							-- Foreign Keys References
-							FOREIGN KEY (industry) REFERENCES industry(industry) ON DELETE CASCADE,
-							FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE
+							updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 						);
 					"#,
 					// portfolio
 					r#"
 						CREATE TABLE IF NOT EXISTS portfolio (
-							-- Foreign Keys
-							user_id INT NOT NULL,
-
 							id INT AUTO_INCREMENT PRIMARY KEY,
 
-							name VARCHAR(255) NOT NULL,
-							created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+							user_id INT NOT NULL,
+							FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
 
-							-- Foreign Keys References
-							FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+							name VARCHAR(255) NOT NULL,
+
+							created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 						);
 					"#,
 					// recovery
 					r#"
 						CREATE TABLE IF NOT EXISTS recovery (
-							-- Foreign Key
-							user_id INT NOT NULL UNIQUE,
-
 							id INT AUTO_INCREMENT PRIMARY KEY,
+
+							user_id INT NOT NULL UNIQUE,
+							FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
 
 							pin CHAR(6) NOT NULL CHECK (CHAR_LENGTH(pin) = 6),
 							attempts TINYINT UNSIGNED NOT NULL DEFAULT 0 CHECK (attempts <= 3),
-							created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-							-- Foreign Key Reference
-							FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+							created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 						);
 					"#,
 					// verification
 					r#"
 						CREATE TABLE IF NOT EXISTS verification (
-							-- Foreign Key
-							user_id INT NOT NULL UNIQUE,
-
 							id INT AUTO_INCREMENT PRIMARY KEY,
 
-							pin CHAR(6) NOT NULL CHECK (CHAR_LENGTH(pin) = 6),
-							attempts TINYINT UNSIGNED NOT NULL DEFAULT 0 CHECK (attempts <= 3),
-							created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+							user_id INT NOT NULL UNIQUE,
+							FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
 
-							-- Foreign Key Reference
-							FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+							pin CHAR(6) NOT NULL CHECK (CHAR_LENGTH(pin) = 6),
+
+							attempts TINYINT UNSIGNED NOT NULL DEFAULT 0 CHECK (attempts <= 3),
+
+							created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 						);
 					"#,
 				],
@@ -139,10 +131,11 @@ impl DatabaseBuilder for YieldSyncV1
 					// asset_candle
 					r#"
 						CREATE TABLE IF NOT EXISTS asset_candle (
-							-- Foreign Key
-							asset_id INT NOT NULL,
-
 							id INT AUTO_INCREMENT PRIMARY KEY,
+
+							asset_id INT NOT NULL,
+							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
+
 							timeframe SMALLINT NOT NULL, -- minutes: 1, 3, 5, 15, 60, 1440
 
 							open DECIMAL(20,8) NOT NULL,
@@ -155,8 +148,6 @@ impl DatabaseBuilder for YieldSyncV1
 							unix_ms_start BIGINT NOT NULL,
 							unix_ms_end BIGINT NOT NULL,
 
-							-- Foreign Key Reference
-							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
 
 							-- Constraints
 							UNIQUE KEY unique_asset_candle (asset_id, timeframe, unix_ms_start),
@@ -166,20 +157,19 @@ impl DatabaseBuilder for YieldSyncV1
 					// cryptocurrency
 					r#"
 						CREATE TABLE IF NOT EXISTS cryptocurrency (
-							-- Foreign Key
-							asset_id INT NOT NULL UNIQUE,
-
 							coingecko_id VARCHAR(255) NOT NULL PRIMARY KEY,
-							symbol VARCHAR(50) NOT NULL,
-							name VARCHAR(100) NOT NULL,
+
+							asset_id INT NOT NULL UNIQUE,
+							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
 
 							industry VARCHAR(255) NOT NULL,
-							sector VARCHAR(255) NOT NULL,
-
-							-- Foreign Key Reference
 							FOREIGN KEY (industry) REFERENCES industry(industry) ON DELETE CASCADE,
-							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
+
+							sector VARCHAR(255) NOT NULL,
 							FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE,
+
+							symbol VARCHAR(50) NOT NULL,
+							name VARCHAR(100) NOT NULL,
 
 							-- Indexes
 							INDEX idx_cryptocurrency_symbol (symbol),
@@ -190,28 +180,27 @@ impl DatabaseBuilder for YieldSyncV1
 					// portfolio_asset
 					r#"
 						CREATE TABLE IF NOT EXISTS portfolio_asset (
-							-- Foreign Key Reference
-							asset_id INT NOT NULL,
-
 							id INT AUTO_INCREMENT PRIMARY KEY,
 
-							portfolio_id INT NOT NULL,
+							asset_id INT NOT NULL,
+							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
 
-							percent_allocation DECIMAL(5,2) NOT NULL DEFAULT 0.00 CHECK (percent_allocation BETWEEN 0.00 AND 100.00),
-							balance DECIMAL(20,8) NOT NULL DEFAULT 0 CHECK (balance >= 0),
-							created DATETIME DEFAULT CURRENT_TIMESTAMP,
+							portfolio_id INT NOT NULL,
+							FOREIGN KEY (portfolio_id) REFERENCES portfolio(id) ON DELETE CASCADE,
 
 							sector_override VARCHAR(255) DEFAULT NULL,
+							FOREIGN KEY (sector_override) REFERENCES sector(sector) ON DELETE CASCADE,
+
+							percent_allocation DECIMAL(5,2) NOT NULL DEFAULT 0.00 CHECK (
+								percent_allocation BETWEEN 0.00 AND 100.00
+							),
+							balance DECIMAL(20,8) NOT NULL DEFAULT 0 CHECK (balance >= 0),
+							created DATETIME DEFAULT CURRENT_TIMESTAMP,
 
 							-- Indexes
 							INDEX idx_portfolio_asset_portfolio_id (portfolio_id),
 							INDEX idx_portfolio_asset_asset_id (asset_id),
 							INDEX idx_portfolio_asset_sector_override (sector_override),
-
-							-- Foreign Key Reference
-							FOREIGN KEY (portfolio_id) REFERENCES portfolio(id) ON DELETE CASCADE,
-							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
-							FOREIGN KEY (sector_override) REFERENCES sector(sector) ON DELETE CASCADE,
 
 							-- Constraints
 							UNIQUE (portfolio_id, asset_id)
@@ -220,18 +209,17 @@ impl DatabaseBuilder for YieldSyncV1
 					// portfolio_allocation_sector
 					r#"
 						CREATE TABLE IF NOT EXISTS portfolio_allocation_sector (
-							-- Foreign Key
-							portfolio_id INT NOT NULL,
-
 							id INT AUTO_INCREMENT PRIMARY KEY,
 
-							sector VARCHAR(255) NOT NULL,
-
-							percent_allocation DECIMAL(5,2) NOT NULL DEFAULT 0.00 CHECK (percent_allocation BETWEEN 0.00 AND 100.00),
-
-							-- Foreign Key Reference
+							portfolio_id INT NOT NULL,
 							FOREIGN KEY (portfolio_id) REFERENCES portfolio(id) ON DELETE CASCADE,
+
+							sector VARCHAR(255) NOT NULL,
 							FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE,
+
+							percent_allocation DECIMAL(5,2) NOT NULL DEFAULT 0.00 CHECK (
+								percent_allocation BETWEEN 0.00 AND 100.00
+							),
 
 							-- Constraints
 							UNIQUE KEY unique_portfolio_sector (portfolio_id, sector)
@@ -240,11 +228,12 @@ impl DatabaseBuilder for YieldSyncV1
 					// security
 					r#"
 						CREATE TABLE IF NOT EXISTS security (
-							 -- Foreign Key
+							cik VARCHAR(12) NOT NULL PRIMARY KEY,
+
 							asset_id INT NOT NULL UNIQUE,
+							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
 
 							-- SEC Info
-							cik VARCHAR(12) NOT NULL PRIMARY KEY,
 							sic VARCHAR(12) NULL DEFAULT NULL,
 							ein VARCHAR(12) NULL DEFAULT NULL,
 							entity_type VARCHAR(255) NULL DEFAULT NULL,
@@ -276,9 +265,6 @@ impl DatabaseBuilder for YieldSyncV1
 							-- Internal Info
 							price_on_refresh DECIMAL(12, 6) NOT NULL DEFAULT 0,
 
-							-- Foreign Key Reference
-							FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
-
 							-- Indexes
 							INDEX idx_cik (cik),
 							INDEX idx_asset_id (asset_id),
@@ -293,14 +279,12 @@ impl DatabaseBuilder for YieldSyncV1
 					r#"
 						CREATE TABLE IF NOT EXISTS cryptocurrency_platform (
 							cryptocurrency_id VARCHAR(255) NOT NULL,
+							FOREIGN KEY (cryptocurrency_id) REFERENCES cryptocurrency(coingecko_id) ON DELETE CASCADE,
 
 							id INT PRIMARY KEY AUTO_INCREMENT,
 
 							platform VARCHAR(50) NOT NULL,
-							address VARCHAR(100) NOT NULL,
-
-							-- Foreign Key Reference
-							FOREIGN KEY (cryptocurrency_id) REFERENCES cryptocurrency(coingecko_id) ON DELETE CASCADE
+							address VARCHAR(100) NOT NULL
 						);
 					"#,
 					// security_exchange_ticker
@@ -309,15 +293,13 @@ impl DatabaseBuilder for YieldSyncV1
 							id INT PRIMARY KEY AUTO_INCREMENT,
 
 							security_cik VARCHAR(12) NOT NULL,
+							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
 							exchange VARCHAR(10) NOT NULL,
 
 							ticker VARCHAR(10) NOT NULL,
 
-							UNIQUE KEY uniq_exchange_ticker (exchange, ticker),
-
-							-- Foreign Key
-							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
+							UNIQUE KEY uniq_exchange_ticker (exchange, ticker)
 						);
 					"#,
 					/*
@@ -354,10 +336,10 @@ impl DatabaseBuilder for YieldSyncV1
 					// security_filing
 					r#"
 						CREATE TABLE IF NOT EXISTS security_filing (
-							-- Foreign Key
-							security_cik VARCHAR(12) NOT NULL,
-
 							accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+
+							security_cik VARCHAR(12) NOT NULL,
+							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
 							form VARCHAR(32) NOT NULL,
 
@@ -366,8 +348,6 @@ impl DatabaseBuilder for YieldSyncV1
 							report_date DATE NULL,
 
 							acceptance DATETIME NOT NULL,
-
-							FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
 							-- Indexes
 							INDEX idx_filing_form (form),
@@ -399,12 +379,11 @@ impl DatabaseBuilder for YieldSyncV1
 					r#"
 						CREATE TABLE IF NOT EXISTS filing_earnings_per_share_basic (
 							security_filing_accession_number VARCHAR(20) NOT NULL,
-
-							earnings_per_share DECIMAL(12,6) DEFAULT NULL,
-
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
-							) ON DELETE CASCADE
+							) ON DELETE CASCADE,
+
+							earnings_per_share DECIMAL(12,6) DEFAULT NULL
 						);
 					"#,
 					/*
@@ -427,7 +406,10 @@ impl DatabaseBuilder for YieldSyncV1
 					*/
 					r#"
 						CREATE TABLE IF NOT EXISTS filing_common_stock_shares_outstanding (
-							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+							security_filing_accession_number VARCHAR(20) NOT NULL,
+							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+								accession_number
+							) ON DELETE CASCADE,
 
 							end DATE NOT NULL,
 
@@ -439,11 +421,7 @@ impl DatabaseBuilder for YieldSyncV1
 
 							fy VARCHAR(4) NOT NULL,
 
-							val DECIMAL(20,2) NOT NULL,
-
-							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
-								accession_number
-							) ON DELETE CASCADE
+							val DECIMAL(20,2) NOT NULL
 						);
 					"#,
 					/*
@@ -466,7 +444,10 @@ impl DatabaseBuilder for YieldSyncV1
 					*/
 					r#"
 						CREATE TABLE IF NOT EXISTS filing_entity_common_stock_shares_outstanding (
-							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+							security_filing_accession_number VARCHAR(20) NOT NULL,
+							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+								accession_number
+							) ON DELETE CASCADE,
 
 							end DATE NOT NULL,
 
@@ -478,11 +459,7 @@ impl DatabaseBuilder for YieldSyncV1
 
 							form VARCHAR(32) NOT NULL,
 
-							val DECIMAL(20,2) NOT NULL,
-
-							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
-								accession_number
-							) ON DELETE CASCADE
+							val DECIMAL(20,2) NOT NULL
 						);
 					"#,
 					/*
@@ -516,15 +493,13 @@ impl DatabaseBuilder for YieldSyncV1
 					*/
 					r#"
 						CREATE TABLE IF NOT EXISTS filing_revenue_from_contract_with_customer (
-							-- Foreign Key
-							security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
-
-							excluding_assessed_tax DECIMAL(20,2) NOT NULL,
-							including_assessed_tax DECIMAL(20,2) NOT NULL,
-
+							security_filing_accession_number VARCHAR(20) NOT NULL,
 							FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
 								accession_number
-							) ON DELETE CASCADE
+							) ON DELETE CASCADE,
+
+							excluding_assessed_tax DECIMAL(20,2) NOT NULL,
+							including_assessed_tax DECIMAL(20,2) NOT NULL
 						);
 					"#,
 				],
