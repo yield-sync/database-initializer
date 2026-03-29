@@ -412,10 +412,6 @@ impl DatabaseBuilder for YieldSyncV1
 
 							end DATE NOT NULL,
 
-							filed DATE NOT NULL,
-
-							form VARCHAR(32) NOT NULL,
-
 							fp VARCHAR(2) NOT NULL,
 
 							fy VARCHAR(4) NOT NULL,
@@ -423,12 +419,12 @@ impl DatabaseBuilder for YieldSyncV1
 							val DECIMAL(20,2) NOT NULL,
 
 							-- Constraints
-							UNIQUE KEY security_filing_accession_number_form_filed_end (
+							UNIQUE KEY security_filing_accession_number_filed_end (
 								security_filing_accession_number,
-								form,
-								filed,
 								end
-							)
+							),
+
+							INDEX idx_end (end)
 						);
 					"#,
 					/*
@@ -457,10 +453,6 @@ impl DatabaseBuilder for YieldSyncV1
 							) ON DELETE CASCADE,
 
 							end DATE NOT NULL,
-
-							filed DATE NOT NULL,
-
-							form VARCHAR(32) NOT NULL,
 
 							fp VARCHAR(2) NOT NULL,
 
@@ -496,13 +488,9 @@ impl DatabaseBuilder for YieldSyncV1
 
 							end DATE NOT NULL,
 
-							filed DATE NOT NULL,
-
 							fp VARCHAR(2) NOT NULL,
 
 							fy VARCHAR(4) NOT NULL,
-
-							form VARCHAR(32) NOT NULL,
 
 							val DECIMAL(20,2) NOT NULL
 						);
@@ -596,6 +584,7 @@ impl DatabaseBuilder for YieldSyncV1
 				// Level 0 views (no reliance on views)
 				vec![
 					/*
+					* v_security_estimated_and_actual_earnings_and_revenue
 					* Computed value
 					*/
 					r#"
@@ -646,9 +635,8 @@ impl DatabaseBuilder for YieldSyncV1
 								sf.accession_number,
 								sf.report_date,
 								sf.filing_date,
+								sf.form,
 								fa.end,
-								fa.filed,
-								fa.form,
 								fa.fp,
 								fa.fy,
 								fa.val AS assets
@@ -671,6 +659,7 @@ impl DatabaseBuilder for YieldSyncV1
 								sf.accession_number,
 								sf.report_date,
 								sf.filing_date,
+								sf.form,
 
 							COALESCE(
 								fcsso.val,
@@ -695,6 +684,7 @@ impl DatabaseBuilder for YieldSyncV1
 				vec![
 					/*
 					* Security assets (latest)
+					* Uses the "end" date from the filing, falling back to the filing date if not available.
 					*/
 					r#"
 						CREATE OR REPLACE VIEW v_security_assets_latest AS
@@ -706,7 +696,7 @@ impl DatabaseBuilder for YieldSyncV1
 										PARTITION BY
 											vsa.security_cik
 										ORDER BY
-										    COALESCE(vsa.report_date, vsa.filing_date) DESC,
+										    COALESCE(vsa.end, vsa.filing_date) DESC,
 										    vsa.accession_number DESC
 									) AS rn
 								FROM v_security_assets vsa
