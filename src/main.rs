@@ -65,20 +65,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	)?;
 
 
+	println!("TABLE SQL Commands..");
+
 	// Execute tables by level (respecting foreign key dependencies)
 	for (level, tables) in database_definition.tables.iter().enumerate()
 	{
-		println!("Executing level {} CREATE TABLE SQL commands..", level);
+		println!("Executing level {} SQL commands..", level);
 
 		for (i, sql) in tables.iter().enumerate()
 		{
-			print!("\tExecuting {}/{}: ", i + 1, tables.len());
+			print!("\t{}/{}: ", i + 1, tables.len());
 
 			match db_connection.query_drop(sql)
 			{
 				Ok(_) =>
 				{
-					println!("created");
+					println!("Created table");
 				}
 				Err(mysql::Error::MySqlError(ref err)) if err.code == 1050 =>
 				{
@@ -100,11 +102,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 
 	// Execute triggers
-	println!("EXECUTE CREATE TRIGGER SQL Commands..");
+	println!("TRIGGER SQL Commands..");
 
 	for (i, sql) in database_definition.triggers.iter().enumerate()
 	{
-		println!("\tExecuting {}/{}", i + 1, database_definition.triggers.len());
+		println!("\t{}/{}", i + 1, database_definition.triggers.len());
 
 		db_connection.query_drop(sql).map_err(
 			|e| format!("Failed to create trigger {}/{}: {}", i + 1, database_definition.triggers.len(), e)
@@ -112,12 +114,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	}
 
 	// Execute views
-	println!("Executing CREATE VIEW SQL commands..");
+	println!("VIEW SQL commands..");
 
 	// Execute view creations by level
 	for (level, views) in database_definition.views.iter().enumerate()
 	{
-		println!("Executing level {} CREATE VIEW SQL commands..", level);
+		println!("Executing level {} SQL commands..", level);
 
 		for (i, sql) in views.iter().enumerate()
 		{

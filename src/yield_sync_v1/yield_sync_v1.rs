@@ -420,7 +420,15 @@ impl DatabaseBuilder for YieldSyncV1
 
 							fy VARCHAR(4) NOT NULL,
 
-							val DECIMAL(20,2) NOT NULL
+							val DECIMAL(20,2) NOT NULL,
+
+							-- Constraints
+							UNIQUE KEY security_filing_accession_number_form_filed_end (
+								security_filing_accession_number,
+								form,
+								filed,
+								end
+							)
 						);
 					"#,
 					/*
@@ -629,6 +637,7 @@ impl DatabaseBuilder for YieldSyncV1
 					"#,
 					/*
 					* Security assets
+					* This view combines security filing assets with security filing details.
 					*/
 					r#"
 						CREATE OR REPLACE VIEW v_security_assets AS
@@ -637,14 +646,19 @@ impl DatabaseBuilder for YieldSyncV1
 								sf.accession_number,
 								sf.report_date,
 								sf.filing_date,
+								fa.end,
+								fa.filed,
+								fa.form,
+								fa.fp,
+								fa.fy,
 								fa.val AS assets
 
-							FROM security_filing sf
+							FROM filing_assets fa
 
 							LEFT JOIN
-								filing_assets fa
+								security_filing sf
 							ON
-								sf.accession_number = fa.security_filing_accession_number
+								fa.security_filing_accession_number = sf.accession_number
 						;
 					"#,
 					/*
