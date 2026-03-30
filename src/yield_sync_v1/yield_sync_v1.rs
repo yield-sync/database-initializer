@@ -650,33 +650,47 @@ impl DatabaseBuilder for YieldSyncV1
 						;
 					"#,
 					/*
-					* Security shares outstanding (from filings)
+					* Security common shares outstanding (from filings)
 					*/
 					r#"
-						CREATE OR REPLACE VIEW v_security_shares_outstanding AS
+						CREATE OR REPLACE VIEW v_security_common_shares_outstanding AS
 							SELECT
 								sf.security_cik,
 								sf.accession_number,
 								sf.report_date,
 								sf.filing_date,
 								sf.form,
+								fcsso.end,
+								fcsso.val AS shares_outstanding
 
-							COALESCE(
-								fcsso.val,
-								fecsso.val
-							) AS shares_outstanding
-
-							FROM security_filing sf
+							FROM filing_common_stock_shares_outstanding fcsso
 
 							LEFT JOIN
-								filing_common_stock_shares_outstanding fcsso
+								security_filing sf
 							ON
-								sf.accession_number = fcsso.security_filing_accession_number
+								fcsso.security_filing_accession_number = sf.accession_number
+						;
+					"#,
+					/*
+					* Security entity common shares outstanding (from filings)
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_security_entity_common_shares_outstanding AS
+							SELECT
+								sf.security_cik,
+								sf.accession_number,
+								sf.report_date,
+								sf.filing_date,
+								sf.form,
+								fecsso.end,
+								fecsso.val AS shares_outstanding
+
+							FROM filing_entity_common_stock_shares_outstanding fecsso
 
 							LEFT JOIN
-								filing_entity_common_stock_shares_outstanding fecsso
+								security_filing sf
 							ON
-								sf.accession_number = fecsso.security_filing_accession_number
+								fecsso.security_filing_accession_number = sf.accession_number
 						;
 					"#,
 				],
@@ -706,10 +720,10 @@ impl DatabaseBuilder for YieldSyncV1
 						;
 					"#,
 					/*
-					* Security shares outstanding (latest)
+					* Security common shares outstanding (latest)
 					*/
 					r#"
-						CREATE OR REPLACE VIEW v_security_shares_outstanding_latest AS
+						CREATE OR REPLACE VIEW v_security_common_shares_outstanding_latest AS
 							SELECT t.*
 							FROM (
 								SELECT
@@ -718,10 +732,32 @@ impl DatabaseBuilder for YieldSyncV1
 										PARTITION BY
 											vss.security_cik
 										ORDER BY
-										    COALESCE(vss.report_date, vss.filing_date) DESC,
+										    COALESCE(vss.end, vss.filing_date) DESC,
 										    vss.accession_number DESC
 									) AS rn
-								FROM v_security_shares_outstanding vss
+								FROM v_security_common_shares_outstanding vss
+								WHERE vss.shares_outstanding IS NOT NULL
+							) t
+							WHERE t.rn = 1
+						;
+					"#,
+					/*
+					* Security entity common shares outstanding (latest)
+					*/
+					r#"
+						CREATE OR REPLACE VIEW v_security_entity_common_shares_outstanding_latest AS
+							SELECT t.*
+							FROM (
+								SELECT
+									vss.*,
+									ROW_NUMBER() OVER (
+										PARTITION BY
+											vss.security_cik
+										ORDER BY
+										    COALESCE(vss.end, vss.filing_date) DESC,
+										    vss.accession_number DESC
+									) AS rn
+								FROM v_security_entity_common_shares_outstanding vss
 								WHERE vss.shares_outstanding IS NOT NULL
 							) t
 							WHERE t.rn = 1
@@ -767,7 +803,10 @@ impl DatabaseBuilder for YieldSyncV1
 								s.price_on_refresh,
 
 								-- Shares outstanding
-								vssol.shares_outstanding AS share_class_shares_outstanding,
+								COALESCE(
+									vscsol.shares_outstanding,
+									vsecsol.shares_outstanding
+								) AS share_class_shares_outstanding,
 
 								-- Not implemented yet
 								NULL AS weighted_shares_outstanding,
@@ -781,9 +820,14 @@ impl DatabaseBuilder for YieldSyncV1
 								ON s.asset_id = a.id
 
 							LEFT JOIN
-								v_security_shares_outstanding_latest vssol
+								v_security_common_shares_outstanding_latest vscsol
 							ON
-								vssol.security_cik = s.cik
+								vscsol.security_cik = s.cik
+
+							LEFT JOIN
+								v_security_entity_common_shares_outstanding_latest vsecsol
+							ON
+								vsecsol.security_cik = s.cik
 
 							LEFT JOIN
 								security_exchange_ticker st
