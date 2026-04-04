@@ -2,6 +2,9 @@ pub static VIEWS_LEVEL_1: &[&'static str] = &[
 	/*
 	* Security assets (latest)
 	* Uses the "end" date from the filing, falling back to the filing date if not available.
+	*
+	* This view references the level 0 view v_security_assets and uses a window function to select the latest row per
+	* security_cik.
 	*/
 	r#"
 		CREATE OR REPLACE VIEW v_security_assets_latest AS
