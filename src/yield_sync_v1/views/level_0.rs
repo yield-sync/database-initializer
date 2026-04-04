@@ -42,8 +42,10 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	"#,
 
 	/*
-	* Security assets
-	* This view combines security filing assets with security filing details.
+	* Security Assets - Assets that the security has on its books
+	*
+	* Left join is done on security_filing because not EVERY security filing has this data. Doing a right join would
+	* result in a lot of empty data in the rows returned.
 	*/
 	r#"
 		CREATE OR REPLACE VIEW v_security_assets AS
@@ -68,7 +70,10 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	"#,
 
 	/*
-	* Security common shares outstanding (from filings)
+	* Security common shares outstanding - This is from filings reported
+	*
+	* Left join is done on security_filing because not EVERY security filing has this data. Doing a right join would
+	* result in a lot of empty data in the rows returned.
 	*/
 	r#"
 		CREATE OR REPLACE VIEW v_security_common_shares_outstanding AS
@@ -92,6 +97,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 
 	/*
 	* Security entity common shares outstanding (from filings)
+	*
+	* Left join is done on security_filing because not EVERY security filing has this data. Doing a right join would
+	* result in a lot of empty data in the rows returned.
 	*/
 	r#"
 		CREATE OR REPLACE VIEW v_security_entity_common_shares_outstanding AS
