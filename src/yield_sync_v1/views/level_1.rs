@@ -27,6 +27,9 @@ pub static VIEWS_LEVEL_1: &[&'static str] = &[
 	"#,
 	/*
 	* Security common shares outstanding (latest)
+	*
+	* This view references the level 0 view v_security_common_shares_outstanding and uses a window function to select
+	* the latest row per security_cik.
 	*/
 	r#"
 		CREATE OR REPLACE VIEW v_security_common_shares_outstanding_latest AS
@@ -49,6 +52,9 @@ pub static VIEWS_LEVEL_1: &[&'static str] = &[
 	"#,
 	/*
 	* Security entity common shares outstanding (latest)
+	*
+	* This view references the level 0 view v_security_entity_common_shares_outstanding and uses a window function to
+	* select the latest row per security_cik.
 	*/
 	r#"
 		CREATE OR REPLACE VIEW v_security_entity_common_shares_outstanding_latest AS
