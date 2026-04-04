@@ -1,0 +1,115 @@
+pub static VIEWS_LEVEL_0: &[&'static str] = &[
+	/*
+	* v_security_estimated_and_actual_earnings_and_revenue
+	* Computed value
+	*/
+	r#"
+		CREATE OR REPLACE VIEW v_security_estimated_and_actual_earnings_and_revenue AS
+			SELECT
+				s.cik AS security_cik,
+				sf.accession_number,
+				sf.report_date AS actual_report_date,
+				fepsb.earnings_per_share AS actual_eps,
+				frfcwc.including_assessed_tax AS actual_revenue_including_tax,
+				frfcwc.excluding_assessed_tax AS actual_revenue_excluding_tax,
+				seear.report_date AS estimated_report_date,
+				seear.eps_estimated AS estimated_eps,
+				seear.revenue_estimated AS estimated_revenue
+			FROM security s
+
+			LEFT JOIN
+				security_filing sf
+			ON
+				s.cik = sf.security_cik
+
+			LEFT JOIN
+				filing_earnings_per_share_basic fepsb
+			ON
+				sf.accession_number = fepsb.security_filing_accession_number
+
+			LEFT JOIN
+				filing_revenue_from_contract_with_customer frfcwc
+			ON
+				sf.accession_number = frfcwc.security_filing_accession_number
+
+			LEFT JOIN
+				security_estimated_earnings_and_revenue seear
+			ON
+				s.cik = seear.security_cik
+			AND
+				sf.report_date = seear.report_date
+		;
+	"#,
+
+	/*
+	* Security assets
+	* This view combines security filing assets with security filing details.
+	*/
+	r#"
+		CREATE OR REPLACE VIEW v_security_assets AS
+			SELECT
+				sf.security_cik,
+				sf.accession_number,
+				sf.report_date,
+				sf.filing_date,
+				sf.form,
+				fa.end,
+				fa.fp,
+				fa.fy,
+				fa.val AS assets
+
+			FROM filing_assets fa
+
+			LEFT JOIN
+				security_filing sf
+			ON
+				fa.security_filing_accession_number = sf.accession_number
+		;
+	"#,
+
+	/*
+	* Security common shares outstanding (from filings)
+	*/
+	r#"
+		CREATE OR REPLACE VIEW v_security_common_shares_outstanding AS
+			SELECT
+				sf.security_cik,
+				sf.accession_number,
+				sf.report_date,
+				sf.filing_date,
+				sf.form,
+				fcsso.end,
+				fcsso.val AS shares_outstanding
+
+			FROM filing_common_stock_shares_outstanding fcsso
+
+			LEFT JOIN
+				security_filing sf
+			ON
+				fcsso.security_filing_accession_number = sf.accession_number
+		;
+	"#,
+
+	/*
+	* Security entity common shares outstanding (from filings)
+	*/
+	r#"
+		CREATE OR REPLACE VIEW v_security_entity_common_shares_outstanding AS
+			SELECT
+				sf.security_cik,
+				sf.accession_number,
+				sf.report_date,
+				sf.filing_date,
+				sf.form,
+				fecsso.end,
+				fecsso.val AS shares_outstanding
+
+			FROM filing_entity_common_stock_shares_outstanding fecsso
+
+			LEFT JOIN
+				security_filing sf
+			ON
+				fecsso.security_filing_accession_number = sf.accession_number
+		;
+	"#,
+];

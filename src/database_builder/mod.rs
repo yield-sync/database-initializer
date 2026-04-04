@@ -1,7 +1,7 @@
 pub struct DatabaseDefinition
 {
 	// Name of the database
-   	pub database_name: String,
+	pub database_name: String,
 
 	/*
 	* 2D array of tables organized by dependency level
@@ -15,13 +15,13 @@ pub struct DatabaseDefinition
 	pub tables: Vec<Vec<&'static str>>,
 
 	// Triggers are defined AFTER tables
-   	pub triggers: Vec<&'static str>,
+	pub triggers: Vec<&'static str>,
 
 	// Views are defined AFTER tables + triggers created
-   	pub views: Vec<Vec<&'static str>>,
+	pub views: Vec<Vec<&'static str>>,
 
 	// Initial data inserted AFTER tables + triggers + views created
-   	pub initial_data: Vec<&'static str>,
+	pub initial_data: Vec<&'static str>,
 }
 
 pub trait DatabaseBuilder

@@ -1,0 +1,63 @@
+pub static TABLES_LEVEL_1: &[&'static str] = &[
+	// asset
+	r#"
+		CREATE TABLE IF NOT EXISTS asset (
+			id INT AUTO_INCREMENT PRIMARY KEY,
+
+			industry VARCHAR(255) NOT NULL,
+			FOREIGN KEY (industry) REFERENCES industry(industry) ON DELETE CASCADE,
+
+			sector VARCHAR(255) NOT NULL,
+			FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE,
+
+			name VARCHAR(255) NOT NULL,
+			type VARCHAR(20) NOT NULL CHECK (type IN ('security','cryptocurrency')),
+
+			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+		);
+	"#,
+
+	// portfolio
+	r#"
+		CREATE TABLE IF NOT EXISTS portfolio (
+			id INT AUTO_INCREMENT PRIMARY KEY,
+
+			user_id INT NOT NULL,
+			FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+
+			name VARCHAR(255) NOT NULL,
+
+			created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+		);
+	"#,
+
+	// recovery
+	r#"
+		CREATE TABLE IF NOT EXISTS recovery (
+			id INT AUTO_INCREMENT PRIMARY KEY,
+
+			user_id INT NOT NULL UNIQUE,
+			FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+
+			pin CHAR(6) NOT NULL CHECK (CHAR_LENGTH(pin) = 6),
+			attempts TINYINT UNSIGNED NOT NULL DEFAULT 0 CHECK (attempts <= 3),
+			created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+		);
+	"#,
+
+	// verification
+	r#"
+		CREATE TABLE IF NOT EXISTS verification (
+			id INT AUTO_INCREMENT PRIMARY KEY,
+
+			user_id INT NOT NULL UNIQUE,
+			FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+
+			pin CHAR(6) NOT NULL CHECK (CHAR_LENGTH(pin) = 6),
+
+			attempts TINYINT UNSIGNED NOT NULL DEFAULT 0 CHECK (attempts <= 3),
+
+			created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+		);
+	"#,
+];
