@@ -1,5 +1,22 @@
 pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	/*
+	* Asset Security (Combined tables asset and security)
+	*/
+	r#"
+		CREATE OR REPLACE VIEW v_asset_security AS
+			SELECT
+				a.name,
+				a.industry,
+				a.sector,
+				a.updated_at,
+				s.*
+			FROM security s
+			LEFT JOIN asset a
+			ON s.asset_id = a.id
+		;
+	"#,
+
+	/*
 	* v_security_estimated_and_actual_earnings_and_revenue
 	* Computed value
 	*/
