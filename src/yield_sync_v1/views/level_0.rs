@@ -17,6 +17,23 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	"#,
 
 	/*
+	* Asset Cryptocurrency (Combined tables asset and cryptocurrency)
+	*/
+	r#"
+		CREATE OR REPLACE VIEW v_asset_cryptocurrency AS
+			SELECT
+				a.name,
+				a.industry,
+				a.sector,
+				a.updated_at,
+				c.*
+			FROM cryptocurrency c
+			LEFT JOIN asset a
+			ON c.asset_id = a.id
+		;
+	"#,
+
+	/*
 	* v_security_estimated_and_actual_earnings_and_revenue
 	* Computed value
 	*/
