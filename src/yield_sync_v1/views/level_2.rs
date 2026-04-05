@@ -5,35 +5,19 @@ pub static VIEWS_LEVEL_2: &[&'static str] = &[
 	r#"
 		CREATE OR REPLACE VIEW v_stock AS
 			SELECT
-				s.cik,
+				sxt.*,
+				sxt.ticker AS symbol,
 
-				st.ticker AS symbol,
-				st.exchange,
-
-				a.industry,
-				a.sector,
-				a.name,
-
-				-- Company info
-				s.business_street1 AS address,
-				s.ceo,
-				s.business_city AS city,
-				s.business_state AS state,
-				s.business_zip AS zip,
-				s.business_country AS country,
-				s.phone,
-				s.website,
-				s.description,
-
-				-- Employees / IPO
-				s.full_time_employees,
-				s.ipo_date,
+				vas.*,
+				vas.business_street1 AS address,
+				vas.business_city AS city,
+				vas.business_state AS state,
+				vas.business_zip AS zip,
+				vas.business_country AS country,
+				vas.updated_at AS refreshed_on,
 
 				-- Legacy-compatible placeholders
 				NULL AS is_etf,
-
-				-- Pricing
-				s.price_on_refresh,
 
 				-- Shares outstanding
 				COALESCE(
@@ -42,32 +26,26 @@ pub static VIEWS_LEVEL_2: &[&'static str] = &[
 				) AS share_class_shares_outstanding,
 
 				-- Not implemented yet
-				NULL AS weighted_shares_outstanding,
+				NULL AS weighted_shares_outstanding
 
-				-- Timestamp equivalent
-				a.updated_at AS refreshed_on
+			FROM v_asset_security vas
 
-			FROM security s
-
-			JOIN asset a
-				ON s.asset_id = a.id
+			LEFT JOIN
+				security_exchange_ticker sxt
+			ON
+				vas.cik = sxt.security_cik
 
 			LEFT JOIN
 				v_security_common_shares_outstanding_latest vscsol
 			ON
-				vscsol.security_cik = s.cik
+				vscsol.security_cik = vas.cik
 
 			LEFT JOIN
 				v_security_entity_common_shares_outstanding_latest vsecsol
 			ON
-				vsecsol.security_cik = s.cik
+				vsecsol.security_cik = vas.cik
 
-			LEFT JOIN
-				security_exchange_ticker st
-			ON
-				s.cik = st.security_cik
-
-			ORDER BY s.cik, st.ticker
+			ORDER BY vas.cik, sxt.ticker
 		;
 	"#
 ];

@@ -34,19 +34,10 @@ pub static TABLES_LEVEL_2: &[&'static str] = &[
 			asset_id INT NOT NULL UNIQUE,
 			FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
 
-			industry VARCHAR(255) NOT NULL,
-			FOREIGN KEY (industry) REFERENCES industry(industry) ON DELETE CASCADE,
-
-			sector VARCHAR(255) NOT NULL,
-			FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE,
-
 			symbol VARCHAR(50) NOT NULL,
-			name VARCHAR(100) NOT NULL,
 
 			-- Indexes
-			INDEX idx_cryptocurrency_symbol (symbol),
-			INDEX idx_cryptocurrency_industry (industry),
-			INDEX idx_cryptocurrency_sector (sector)
+			INDEX idx_cryptocurrency_symbol (symbol)
 		);
 	"#,
 

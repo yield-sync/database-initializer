@@ -11,7 +11,7 @@ pub static TABLES_LEVEL_1: &[&'static str] = &[
 			FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE,
 
 			name VARCHAR(255) NOT NULL,
-			type VARCHAR(20) NOT NULL CHECK (type IN ('security','cryptocurrency')),
+			type VARCHAR(20) NOT NULL CHECK (type IN ('security', 'cryptocurrency')),
 
 			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 		);
