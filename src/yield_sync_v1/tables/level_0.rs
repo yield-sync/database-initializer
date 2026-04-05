@@ -9,9 +9,7 @@ pub static TABLES_LEVEL_0: &[&'static str] = &[
 	"#,
 
 	// industry
-	r#"
-		CREATE TABLE IF NOT EXISTS industry (industry VARCHAR(255) NOT NULL PRIMARY KEY);
-	"#,
+	"CREATE TABLE IF NOT EXISTS industry (industry VARCHAR(255) NOT NULL PRIMARY KEY);",
 
 	// query_cryptocurrency
 	r#"
@@ -23,9 +21,7 @@ pub static TABLES_LEVEL_0: &[&'static str] = &[
 	"#,
 
 	// sector
-	r#"
-		CREATE TABLE IF NOT EXISTS sector (sector VARCHAR(255) NOT NULL PRIMARY KEY);
-	"#,
+	"CREATE TABLE IF NOT EXISTS sector (sector VARCHAR(255) NOT NULL PRIMARY KEY);",
 
 	// user
 	r#"
