@@ -1,9 +1,6 @@
 pub static TABLES_LEVEL_4: &[&'static str] = &[
 	/*
-	* filing_earnings_per_share_basic
-	*
 	* Example SEC Object
-	*
 		"EarningsPerShareBasic.units.USD/shares[0]": {
 			 "start": "2006-10-01",
 			 "end": "2007-09-29",
@@ -27,12 +24,9 @@ pub static TABLES_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
-	* filing_assets
-	*
 	* This is the sum of AssetsCurrent and AssetsNonCurrent
 	*
 	* Example SEC Object
-	*
 		"facts.us-gaap.Assets.units.USD[0]": {
 			"end": "2008-09-27",
 			"val": 39572000000,
@@ -69,13 +63,9 @@ pub static TABLES_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
-	* security_common_stock_shares_outstanding
-	*
-	* If not returned, then the value from the security_entity_common_stock_shares_outstanding table should
-	* be used.
+	* If not returned, then the value from the filing_entity_common_stock_shares_outstanding table should be used.
 	*
 	* Example SEC Object
-	*
 		"facts.us-gaap.CommonStockSharesOutstanding.units.shares[0]": {
 			"end": "2008-09-27",
 			"val": 888325973,
@@ -104,13 +94,10 @@ pub static TABLES_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
-	* security_entity_common_stock_shares_outstanding
-	*
 	* This should be considered as the fallback value if nothing is returned from the
-	* security_common_stock_shares_outstanding table.
+	* filing_common_stock_shares_outstanding table.
 	*
 	* Example SEC Object
-	*
 		"facts.dei.EntityCommonStockSharesOutstanding.units.shares[0]" {
 			"end": "2008-09-27",
 			"val": 888325973,
@@ -139,8 +126,6 @@ pub static TABLES_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
-	* filing_revenue_from_contract_with_customer
-	*
 	* Includes with and without assessed tax
 	*
 	* Example SEC Objects
