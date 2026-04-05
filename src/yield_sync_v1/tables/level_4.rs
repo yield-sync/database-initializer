@@ -126,6 +126,43 @@ pub static TABLES_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
+	* Example SEC Object
+		"facts.us-gaap.Liabilities.units.USD[0]": {
+			"end": "2008-09-27",
+			"val": 39572000000,
+			"accn": "0001193125-09-153165",
+			"fy": 2009,
+			"fp": "Q3",
+			"form": "10-Q",
+			"filed": "2009-07-22"
+		},
+	 */
+	r#"
+		CREATE TABLE IF NOT EXISTS filing_liabilities (
+			security_filing_accession_number VARCHAR(20) NOT NULL,
+			FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+				accession_number
+			) ON DELETE CASCADE,
+
+			end DATE NOT NULL,
+
+			fp VARCHAR(2) NOT NULL,
+
+			fy VARCHAR(4) NOT NULL,
+
+			val DECIMAL(20,2) NOT NULL,
+
+			-- Constraints
+			UNIQUE KEY security_filing_accession_number_filed_end (
+				security_filing_accession_number,
+				end
+			),
+
+			INDEX idx_end (end)
+		);
+	"#,
+
+	/*
 	* Includes with and without assessed tax
 	*
 	* Example SEC Objects
