@@ -19,7 +19,6 @@ pub static VIEWS_LEVEL_2: &[&'static str] = &[
 				-- Legacy-compatible placeholders
 				NULL AS is_etf,
 
-				-- Shares outstanding
 				COALESCE(
 					vscsol.shares_outstanding,
 					vsecsol.shares_outstanding
