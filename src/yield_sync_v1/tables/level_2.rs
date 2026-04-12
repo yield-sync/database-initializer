@@ -19,7 +19,6 @@ pub static TABLES_LEVEL_2: &[&'static str] = &[
 			unix_ms_start BIGINT NOT NULL,
 			unix_ms_end BIGINT NOT NULL,
 
-
 			-- Constraints
 			UNIQUE KEY unique_asset_candle (asset_id, timeframe, unix_ms_start),
 			INDEX idx_symbol_timeframe_time (asset_id, timeframe, unix_ms_start)
