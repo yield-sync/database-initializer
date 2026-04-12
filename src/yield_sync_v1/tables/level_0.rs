@@ -1,7 +1,7 @@
 pub static TABLES_LEVEL_0: &[&'static str] = &[
 	// sec_submission_file_hash
 	r#"
-		CREATE TABLE sec_submission_file_hash (
+		CREATE TABLE IF NOT EXISTS sec_submission_file_hash (
 			id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
 			submission_file_name VARCHAR(255) NOT NULL UNIQUE,
 			hash BINARY(64) NOT NULL

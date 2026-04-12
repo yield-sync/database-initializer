@@ -129,7 +129,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 				|e| format!(
 					"Failed to execute CREATE VIEW SQL command {}/{}: {}",
 					i + 1,
-					database_definition.views.len(),
+					views.len(),
 					e
 				)
 			)?;
