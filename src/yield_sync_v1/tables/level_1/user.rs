@@ -1,4 +1,4 @@
-pub static USER_TABLES_LEVEL_1: &[&'static str] = &[
+pub static USER_TABLE_LEVEL_1: &[&'static str] = &[
 	// recovery
 	r#"
 		CREATE TABLE IF NOT EXISTS recovery (

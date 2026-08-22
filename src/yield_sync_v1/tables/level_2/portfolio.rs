@@ -1,4 +1,4 @@
-pub static PORTFOLIO_TABLES_LEVEL_2: &[&'static str] = &[
+pub static PORTFOLIO_TABLE_LEVEL_2: &[&'static str] = &[
 	// portfolio_allocation_sector
 	r#"
 		CREATE TABLE IF NOT EXISTS portfolio_allocation_sector (

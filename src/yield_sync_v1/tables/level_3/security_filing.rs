@@ -1,4 +1,4 @@
-pub static SECURTIY_FILING_TABLES_LEVEL_3: &[&'static str] = &[
+pub static SECURTIY_FILING_TABLE_LEVEL_3: &[&'static str] = &[
 	// security_filing
 	r#"
 		CREATE TABLE IF NOT EXISTS security_filing (
