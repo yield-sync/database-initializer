@@ -1,5 +1,6 @@
 pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	/*
+	* filing_earnings_per_share_basic
 	* Example SEC Object
 		"EarningsPerShareBasic.units.USD/shares[0]": {
 			 "start": "2006-10-01",
@@ -24,7 +25,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
-	* This is the sum of AssetsCurrent and AssetsNonCurrent
+	* filing_assets - This is the sum of AssetsCurrent and AssetsNonCurrent
 	*
 	* Example SEC Object
 		"facts.us-gaap.Assets.units.USD[0]": {
@@ -36,7 +37,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 			"form": "10-Q",
 			"filed": "2009-07-22"
 		},
-	 */
+	*/
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_assets (
 			filing_accession_number VARCHAR(20) NOT NULL,
@@ -63,6 +64,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
+	* filing_common_stock_shares_outstanding
 	* If not returned, then the value from the filing_entity_common_stock_shares_outstanding table should be used.
 	*
 	* Example SEC Object
@@ -94,6 +96,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
+	* filing_entity_common_stock_shares_outstanding
 	* This should be considered as the fallback value if nothing is returned from the
 	* filing_common_stock_shares_outstanding table.
 	*
@@ -126,6 +129,8 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
+	* filing_liabilities
+	*
 	* Example SEC Object
 		"facts.us-gaap.Liabilities.units.USD[0]": {
 			"end": "2008-09-27",
@@ -163,6 +168,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	"#,
 
 	/*
+	* filing_revenue_from_contract_with_customer
 	* Includes with and without assessed tax
 	*
 	* Example SEC Objects
