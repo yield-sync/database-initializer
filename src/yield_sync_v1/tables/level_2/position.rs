@@ -1,7 +1,7 @@
-pub static PORTFOLIO_ASSET_TABLE_LEVEL_2: &[&'static str] = &[
-	// portfolio_asset
+pub static POSITION_TABLE_LEVEL_2: &[&'static str] = &[
+	// position
 	r#"
-		CREATE TABLE IF NOT EXISTS portfolio_asset (
+		CREATE TABLE IF NOT EXISTS position (
 			asset_id INT NOT NULL,
 			FOREIGN KEY (asset_id) REFERENCES asset(id) ON DELETE CASCADE,
 
@@ -20,9 +20,9 @@ pub static PORTFOLIO_ASSET_TABLE_LEVEL_2: &[&'static str] = &[
 			created DATETIME DEFAULT CURRENT_TIMESTAMP,
 
 			-- Indexes
-			INDEX idx_portfolio_asset_portfolio_id (portfolio_id),
-			INDEX idx_portfolio_asset_asset_id (asset_id),
-			INDEX idx_portfolio_asset_sector_override (sector_override),
+			INDEX idx_position_portfolio_id (portfolio_id),
+			INDEX idx_position_asset_id (asset_id),
+			INDEX idx_position_sector_override (sector_override),
 
 			-- Constraints
 			UNIQUE (portfolio_id, asset_id)

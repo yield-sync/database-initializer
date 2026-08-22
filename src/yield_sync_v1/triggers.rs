@@ -1,14 +1,14 @@
 pub static TRIGGERS: &[&'static str] = &[
-	// Before Insert - portfolio_asset
+	// Before Insert - position
 	r#"
-		CREATE TRIGGER IF NOT EXISTS before_insert_portfolio_asset
-		BEFORE INSERT ON portfolio_asset
+		CREATE TRIGGER IF NOT EXISTS before_insert_position
+		BEFORE INSERT ON position
 		FOR EACH ROW
 		BEGIN
 			DECLARE total_allocation DECIMAL(5,2);
 			SELECT COALESCE(SUM(percent_allocation), 0)
 			INTO total_allocation
-			FROM portfolio_asset
+			FROM position
 			WHERE portfolio_id = NEW.portfolio_id;
 
 			IF total_allocation + NEW.percent_allocation > 100 THEN
@@ -18,17 +18,17 @@ pub static TRIGGERS: &[&'static str] = &[
 		END;
 	"#,
 
-	// Before Update - portfolio_asset
+	// Before Update - position
 	r#"
-		CREATE TRIGGER IF NOT EXISTS before_update_portfolio_asset
-		BEFORE UPDATE ON portfolio_asset
+		CREATE TRIGGER IF NOT EXISTS before_update_position
+		BEFORE UPDATE ON position
 		FOR EACH ROW
 		BEGIN
 			DECLARE total_allocation DECIMAL(5,2);
 
 			SELECT COALESCE(SUM(percent_allocation), 0)
 			INTO total_allocation
-			FROM portfolio_asset
+			FROM position
 			WHERE portfolio_id = NEW.portfolio_id
 			  AND id != OLD.id;
 

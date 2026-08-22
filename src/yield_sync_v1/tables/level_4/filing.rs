@@ -1,4 +1,4 @@
-pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
+pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	/*
 	* Example SEC Object
 		"EarningsPerShareBasic.units.USD/shares[0]": {
@@ -14,8 +14,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	*/
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_earnings_per_share_basic (
-			security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
-			FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
 			) ON DELETE CASCADE,
 
@@ -39,8 +39,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	 */
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_assets (
-			security_filing_accession_number VARCHAR(20) NOT NULL,
-			FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+			filing_accession_number VARCHAR(20) NOT NULL,
+			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
 			) ON DELETE CASCADE,
 
@@ -53,8 +53,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 			val DECIMAL(20,2) NOT NULL,
 
 			-- Constraints
-			UNIQUE KEY security_filing_accession_number_filed_end (
-				security_filing_accession_number,
+			UNIQUE KEY filing_accession_number_filed_end (
+				filing_accession_number,
 				end
 			),
 
@@ -78,8 +78,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	*/
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_common_stock_shares_outstanding (
-			security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
-			FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
 			) ON DELETE CASCADE,
 
@@ -110,8 +110,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	*/
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_entity_common_stock_shares_outstanding (
-			security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
-			FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
 			) ON DELETE CASCADE,
 
@@ -139,8 +139,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	 */
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_liabilities (
-			security_filing_accession_number VARCHAR(20) NOT NULL,
-			FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+			filing_accession_number VARCHAR(20) NOT NULL,
+			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
 			) ON DELETE CASCADE,
 
@@ -153,8 +153,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 			val DECIMAL(20,2) NOT NULL,
 
 			-- Constraints
-			UNIQUE KEY security_filing_accession_number_filed_end (
-				security_filing_accession_number,
+			UNIQUE KEY filing_accession_number_filed_end (
+				filing_accession_number,
 				end
 			),
 
@@ -191,8 +191,8 @@ pub static SECURITY_FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	*/
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_revenue_from_contract_with_customer (
-			security_filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
-			FOREIGN KEY (security_filing_accession_number) REFERENCES security_filing(
+			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
 			) ON DELETE CASCADE,
 

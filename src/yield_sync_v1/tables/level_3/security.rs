@@ -5,8 +5,6 @@ pub static SECURTIY_TABLE_LEVEL_3: &[&'static str] = &[
 			security_cik VARCHAR(12) NOT NULL,
 			FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
-			id INT PRIMARY KEY AUTO_INCREMENT,
-
 			exchange VARCHAR(10) NOT NULL,
 
 			ticker VARCHAR(10) NOT NULL,
@@ -35,6 +33,7 @@ pub static SECURTIY_TABLE_LEVEL_3: &[&'static str] = &[
 	r#"
 		CREATE TABLE IF NOT EXISTS security_estimated_earnings_and_revenue (
 			security_cik VARCHAR(12) NOT NULL,
+			FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
 			report_date DATE NOT NULL,
 
@@ -42,9 +41,7 @@ pub static SECURTIY_TABLE_LEVEL_3: &[&'static str] = &[
 
 			revenue_estimated BIGINT DEFAULT NULL,
 
-			PRIMARY KEY (security_cik, report_date),
-
-			FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE
+			UNIQUE KEY security_cik_report_date (security_cik, report_date)
 		);
 	"#,
 ];

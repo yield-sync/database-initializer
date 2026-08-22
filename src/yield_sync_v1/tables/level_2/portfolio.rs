@@ -8,8 +8,6 @@ pub static PORTFOLIO_TABLE_LEVEL_2: &[&'static str] = &[
 			sector VARCHAR(255) NOT NULL,
 			FOREIGN KEY (sector) REFERENCES sector(sector) ON DELETE CASCADE,
 
-			id INT AUTO_INCREMENT PRIMARY KEY,
-
 			percent_allocation DECIMAL(5,2) NOT NULL DEFAULT 0.00 CHECK (
 				percent_allocation BETWEEN 0.00 AND 100.00
 			),

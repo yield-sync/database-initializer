@@ -52,19 +52,19 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 			FROM security s
 
 			LEFT JOIN
-				security_filing sf
+				filing sf
 			ON
 				s.cik = sf.security_cik
 
 			LEFT JOIN
 				filing_earnings_per_share_basic fepsb
 			ON
-				sf.accession_number = fepsb.security_filing_accession_number
+				sf.accession_number = fepsb.filing_accession_number
 
 			LEFT JOIN
 				filing_revenue_from_contract_with_customer frfcwc
 			ON
-				sf.accession_number = frfcwc.security_filing_accession_number
+				sf.accession_number = frfcwc.filing_accession_number
 
 			LEFT JOIN
 				security_estimated_earnings_and_revenue seear
@@ -78,7 +78,7 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	/*
 	* Security Assets - Assets that the security has on its books
 	*
-	* Left join is done on security_filing because not EVERY security filing has this data. Doing a right join would
+	* Left join is done on filing because not EVERY security filing has this data. Doing a right join would
 	* result in a lot of empty data in the rows returned.
 	*/
 	r#"
@@ -97,16 +97,16 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 			FROM filing_assets fa
 
 			LEFT JOIN
-				security_filing sf
+				filing sf
 			ON
-				fa.security_filing_accession_number = sf.accession_number
+				fa.filing_accession_number = sf.accession_number
 		;
 	"#,
 
 	/*
 	* Security common shares outstanding - This is from filings reported
 	*
-	* Left join is done on security_filing because not EVERY security filing has this data. Doing a right join would
+	* Left join is done on filing because not EVERY security filing has this data. Doing a right join would
 	* result in a lot of empty data in the rows returned.
 	*/
 	r#"
@@ -123,16 +123,16 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 			FROM filing_common_stock_shares_outstanding fcsso
 
 			LEFT JOIN
-				security_filing sf
+				filing sf
 			ON
-				fcsso.security_filing_accession_number = sf.accession_number
+				fcsso.filing_accession_number = sf.accession_number
 		;
 	"#,
 
 	/*
 	* Security entity common shares outstanding (from filings)
 	*
-	* Left join is done on security_filing because not EVERY security filing has this data. Doing a right join would
+	* Left join is done on filing because not EVERY security filing has this data. Doing a right join would
 	* result in a lot of empty data in the rows returned.
 	*/
 	r#"
@@ -149,9 +149,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 			FROM filing_entity_common_stock_shares_outstanding fecsso
 
 			LEFT JOIN
-				security_filing sf
+				filing sf
 			ON
-				fecsso.security_filing_accession_number = sf.accession_number
+				fecsso.filing_accession_number = sf.accession_number
 		;
 	"#,
 

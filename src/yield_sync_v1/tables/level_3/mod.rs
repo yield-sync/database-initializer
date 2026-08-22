@@ -1,3 +1,3 @@
-pub mod cryptocurrency_platform;
+pub mod platform;
 pub mod security;
-pub mod security_filing;
+pub mod filing;

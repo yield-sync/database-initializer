@@ -13,12 +13,12 @@ use crate::yield_sync_v1::tables::level_1::portfolio::PORTFOLIO_TABLE_LEVEL_1;
 use crate::yield_sync_v1::tables::level_2::asset::ASSET_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_2::cryptocurrency::CRYPTOCURRENCY_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_2::portfolio::PORTFOLIO_TABLE_LEVEL_2;
-use crate::yield_sync_v1::tables::level_2::portfolio_asset::PORTFOLIO_ASSET_TABLE_LEVEL_2;
+use crate::yield_sync_v1::tables::level_2::position::POSITION_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_2::security::SECURITY_TABLE_LEVEL_2;
-use crate::yield_sync_v1::tables::level_3::cryptocurrency_platform::CRYPTOCURRENCY_TABLE_LEVEL_3;
+use crate::yield_sync_v1::tables::level_3::platform::PLATFORM_TABLE_LEVEL_3;
 use crate::yield_sync_v1::tables::level_3::security::SECURTIY_TABLE_LEVEL_3;
-use crate::yield_sync_v1::tables::level_3::security_filing::SECURTIY_FILING_TABLE_LEVEL_3;
-use crate::yield_sync_v1::tables::level_4::security_filing::SECURITY_FILING_TABLE_LEVEL_4;
+use crate::yield_sync_v1::tables::level_3::filing::FILING_TABLE_LEVEL_3;
+use crate::yield_sync_v1::tables::level_4::filing::FILING_TABLE_LEVEL_4;
 use crate::yield_sync_v1::views::level_0::VIEWS_LEVEL_0;
 use crate::yield_sync_v1::views::level_1::VIEWS_LEVEL_1;
 use crate::yield_sync_v1::views::level_2::VIEWS_LEVEL_2;
@@ -56,17 +56,17 @@ impl DatabaseBuilder for YieldSyncV1
 				// Level 2 tables (foreign keys to level 1)
 				ASSET_TABLE_LEVEL_2.to_vec(),
 				PORTFOLIO_TABLE_LEVEL_2.to_vec(),
-				PORTFOLIO_ASSET_TABLE_LEVEL_2.to_vec(),
+				POSITION_TABLE_LEVEL_2.to_vec(),
 				CRYPTOCURRENCY_TABLE_LEVEL_2.to_vec(),
 				SECURITY_TABLE_LEVEL_2.to_vec(),
 
 				// Level 3 tables (foreign keys to level 2)
-				CRYPTOCURRENCY_TABLE_LEVEL_3.to_vec(),
+				PLATFORM_TABLE_LEVEL_3.to_vec(),
 				SECURTIY_TABLE_LEVEL_3.to_vec(),
-				SECURTIY_FILING_TABLE_LEVEL_3.to_vec(),
+				FILING_TABLE_LEVEL_3.to_vec(),
 
 				// Level 4 tables (foreign keys to level 3)
-				SECURITY_FILING_TABLE_LEVEL_4.to_vec(),
+				FILING_TABLE_LEVEL_4.to_vec(),
 			],
 
 			triggers: TRIGGERS.to_vec(),

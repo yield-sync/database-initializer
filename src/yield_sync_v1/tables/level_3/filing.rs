@@ -1,7 +1,7 @@
-pub static SECURTIY_FILING_TABLE_LEVEL_3: &[&'static str] = &[
-	// security_filing
+pub static FILING_TABLE_LEVEL_3: &[&'static str] = &[
+	// filing
 	r#"
-		CREATE TABLE IF NOT EXISTS security_filing (
+		CREATE TABLE IF NOT EXISTS filing (
 			security_cik VARCHAR(12) NOT NULL,
 			FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
