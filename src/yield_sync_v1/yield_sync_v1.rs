@@ -15,7 +15,7 @@ use crate::yield_sync_v1::tables::level_2::cryptocurrency::CRYPTOCURRENCY_TABLE_
 use crate::yield_sync_v1::tables::level_2::portfolio::PORTFOLIO_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_2::position::POSITION_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_2::security::SECURITY_TABLE_LEVEL_2;
-use crate::yield_sync_v1::tables::level_3::platform::PLATFORM_TABLE_LEVEL_3;
+use crate::yield_sync_v1::tables::level_3::cryptocurrency::CRYPTOCURRENCY_TABLE_LEVEL_3;
 use crate::yield_sync_v1::tables::level_3::security::SECURTIY_TABLE_LEVEL_3;
 use crate::yield_sync_v1::tables::level_3::filing::FILING_TABLE_LEVEL_3;
 use crate::yield_sync_v1::tables::level_4::filing::FILING_TABLE_LEVEL_4;
@@ -61,7 +61,7 @@ impl DatabaseBuilder for YieldSyncV1
 				SECURITY_TABLE_LEVEL_2.to_vec(),
 
 				// Level 3 tables (foreign keys to level 2)
-				PLATFORM_TABLE_LEVEL_3.to_vec(),
+				CRYPTOCURRENCY_TABLE_LEVEL_3.to_vec(),
 				SECURTIY_TABLE_LEVEL_3.to_vec(),
 				FILING_TABLE_LEVEL_3.to_vec(),
 
