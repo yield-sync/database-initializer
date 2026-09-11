@@ -22,8 +22,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 	let database_definition: DatabaseDefinition = yield_sync_v1.database_definition();
 
+	println!("Establishing connection to database..");
 
-	// Get database connection details from environment variables
 	let database_url = env::var("APP__DATABASE__URL").unwrap_or_else(
 		|_| "mysql://root:password@localhost:3306".to_string()
 	);
@@ -34,8 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 	let mut db_connection = pool.get_conn().map_err(|e| format!("Failed to get database connection: {}", e))?;
 
-
-	let database_exists: Option<u8> = db_connection.exec_first(
+	let search_database_exists: Option<u8> = db_connection.exec_first(
 		r#"
 			SELECT 1
 			FROM information_schema.schemata
@@ -44,14 +43,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 		(&database_definition.database_name,),
 	)?;
 
-	let database_was_created = database_exists.is_none();
-
+	let database_exists: bool = search_database_exists.is_none();
 
 	println!("Building Database Name: {}", database_definition.database_name);
 	println!("Table levels: {}", database_definition.tables.len());
 	println!("Triggers: {}", database_definition.triggers.len());
 	println!("Initial Data Scripts: {}", database_definition.initial_data.len());
-
 
 	// Create database if it doesn't exist
 	println!("Creating database: {}", database_definition.database_name);
@@ -99,7 +96,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 			}
 		}
 	}
-
 
 	// Execute triggers
 	println!("TRIGGER SQL Commands..");
@@ -149,15 +145,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 	println!("Database initialization completed.");
 
-	if database_was_created
+	if database_exists
 	{
-		println!("Running initial data migration...");
-
-		yield_sync_v1.migrate_data()?;
+		println!("Skipping data migration (database already existed)");
 	}
 	else
 	{
-		println!("Skipping data migration (database already existed)");
+		println!("Database created. Running initial data migration...");
+
+		yield_sync_v1.migrate_data()?;
 	}
 
 	return Ok(())
