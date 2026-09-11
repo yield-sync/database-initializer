@@ -2,8 +2,9 @@ pub static VIEWS_LEVEL_2: &[&'static str] = &[
 	/*
 	* Aggregated data for what is a "stock"
 	*/
+	r#"DROP VIEW IF EXISTS v_stock;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_stock AS
+		CREATE VIEW v_stock AS
 			SELECT
 				sxt.*,
 				sxt.ticker AS symbol,

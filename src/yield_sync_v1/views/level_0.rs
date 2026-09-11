@@ -2,8 +2,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	/*
 	* Asset Security (Combined tables asset and security)
 	*/
+	r#"DROP VIEW IF EXISTS v_asset_security;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_asset_security AS
+		CREATE VIEW v_asset_security AS
 			SELECT
 				a.name,
 				a.industry,
@@ -19,8 +20,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	/*
 	* Asset Cryptocurrency (Combined tables asset and cryptocurrency)
 	*/
+	r#"DROP VIEW IF EXISTS v_asset_cryptocurrency;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_asset_cryptocurrency AS
+		CREATE VIEW v_asset_cryptocurrency AS
 			SELECT
 				a.name,
 				a.industry,
@@ -37,8 +39,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	* v_security_estimated_and_actual_earnings_and_revenue
 	* Computed value
 	*/
+	r#"DROP VIEW IF EXISTS v_security_estimated_and_actual_earnings_and_revenue;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_security_estimated_and_actual_earnings_and_revenue AS
+		CREATE VIEW v_security_estimated_and_actual_earnings_and_revenue AS
 			SELECT
 				s.cik AS security_cik,
 				sf.accession_number,
@@ -81,8 +84,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	* Left join is done on filing because not EVERY security filing has this data. Doing a right join would
 	* result in a lot of empty data in the rows returned.
 	*/
+	r#"DROP VIEW IF EXISTS v_security_assets;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_security_assets AS
+		CREATE VIEW v_security_assets AS
 			SELECT
 				sf.security_cik,
 				sf.accession_number,
@@ -109,8 +113,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	* Left join is done on filing because not EVERY security filing has this data. Doing a right join would
 	* result in a lot of empty data in the rows returned.
 	*/
+	r#"DROP VIEW IF EXISTS v_security_common_shares_outstanding;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_security_common_shares_outstanding AS
+		CREATE VIEW v_security_common_shares_outstanding AS
 			SELECT
 				sf.security_cik,
 				sf.accession_number,
@@ -135,8 +140,9 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	* Left join is done on filing because not EVERY security filing has this data. Doing a right join would
 	* result in a lot of empty data in the rows returned.
 	*/
+	r#"DROP VIEW IF EXISTS v_security_entity_common_shares_outstanding;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_security_entity_common_shares_outstanding AS
+		CREATE VIEW v_security_entity_common_shares_outstanding AS
 			SELECT
 				sf.security_cik,
 				sf.accession_number,
@@ -158,30 +164,36 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 	/*
 	* v_candle_1m
 	*/
-	"CREATE OR REPLACE VIEW v_candle_1m AS SELECT * FROM asset_candle WHERE timeframe = 1;",
+	"DROP VIEW IF EXISTS v_candle_1m;",
+	"CREATE VIEW v_candle_1m AS SELECT * FROM asset_candle WHERE timeframe = 1;",
 
 	/*
 	* v_candle_3m
 	*/
-	"CREATE OR REPLACE VIEW v_candle_3m AS SELECT * FROM asset_candle WHERE timeframe = 3;",
+	"DROP VIEW IF EXISTS v_candle_3m;",
+	"CREATE VIEW v_candle_3m AS SELECT * FROM asset_candle WHERE timeframe = 3;",
 
 	/*
 	* v_candle_5m
 	*/
-	"CREATE OR REPLACE VIEW v_candle_5m AS SELECT * FROM asset_candle WHERE timeframe = 5;",
+	"DROP VIEW IF EXISTS v_candle_5m;",
+	"CREATE VIEW v_candle_5m AS SELECT * FROM asset_candle WHERE timeframe = 5;",
 
 	/*
 	* v_candle_15m
 	*/
-	"CREATE OR REPLACE VIEW v_candle_15m AS SELECT * FROM asset_candle WHERE timeframe = 15;",
+	"DROP VIEW IF EXISTS v_candle_15m;",
+	"CREATE VIEW v_candle_15m AS SELECT * FROM asset_candle WHERE timeframe = 15;",
 
 	/*
 	* v_candle_60m
 	*/
-	"CREATE OR REPLACE VIEW v_candle_60m AS SELECT * FROM asset_candle WHERE timeframe = 60;",
+	"DROP VIEW IF EXISTS v_candle_60m;",
+	"CREATE VIEW v_candle_60m AS SELECT * FROM asset_candle WHERE timeframe = 60;",
 
 	/*
 	* v_candle_1440m
 	*/
-	"CREATE OR REPLACE VIEW v_candle_1440m AS SELECT * FROM asset_candle WHERE timeframe = 1440;",
+	"DROP VIEW IF EXISTS v_candle_1440m;",
+	"CREATE VIEW v_candle_1440m AS SELECT * FROM asset_candle WHERE timeframe = 1440;",
 ];

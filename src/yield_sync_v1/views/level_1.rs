@@ -6,8 +6,9 @@ pub static VIEWS_LEVEL_1: &[&'static str] = &[
 	* This view references the level 0 view v_security_assets and uses a window function to select the latest row per
 	* security_cik.
 	*/
+	r#"DROP VIEW IF EXISTS v_security_assets_latest;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_security_assets_latest AS
+		CREATE VIEW v_security_assets_latest AS
 			SELECT t.*
 			FROM (
 				SELECT
@@ -31,8 +32,9 @@ pub static VIEWS_LEVEL_1: &[&'static str] = &[
 	* This view references the level 0 view v_security_common_shares_outstanding and uses a window function to select
 	* the latest row per security_cik.
 	*/
+	r#"DROP VIEW IF EXISTS v_security_common_shares_outstanding_latest;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_security_common_shares_outstanding_latest AS
+		CREATE VIEW v_security_common_shares_outstanding_latest AS
 			SELECT t.*
 			FROM (
 				SELECT
@@ -56,8 +58,9 @@ pub static VIEWS_LEVEL_1: &[&'static str] = &[
 	* This view references the level 0 view v_security_entity_common_shares_outstanding and uses a window function to
 	* select the latest row per security_cik.
 	*/
+	r#"DROP VIEW IF EXISTS v_security_entity_common_shares_outstanding_latest;"#,
 	r#"
-		CREATE OR REPLACE VIEW v_security_entity_common_shares_outstanding_latest AS
+		CREATE VIEW v_security_entity_common_shares_outstanding_latest AS
 			SELECT t.*
 			FROM (
 				SELECT
