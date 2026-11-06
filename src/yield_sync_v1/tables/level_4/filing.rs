@@ -81,6 +81,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	r#"
 		CREATE TABLE IF NOT EXISTS filing_common_stock_shares_outstanding (
 			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
+
 			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
 			) ON DELETE CASCADE,
