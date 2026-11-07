@@ -43,7 +43,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 		(&database_definition.database_name,),
 	)?;
 
-	let database_exists: bool = search_database_exists.is_none();
+	// Some(1) means the database was found, None means it doesn't exist yet
+	let database_exists: bool = search_database_exists.is_some();
 
 	println!("Building Database Name: {}", database_definition.database_name);
 	println!("Table levels: {}", database_definition.tables.len());
