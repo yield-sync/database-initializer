@@ -1,4 +1,4 @@
-pub static VIEWS_LEVEL_2: &[&'static str] = &[
+pub static VIEWS_LEVEL_2: &[&'static str; 2] = &[
 	/*
 	* Aggregated data for what is a "stock"
 	*/

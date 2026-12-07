@@ -1,4 +1,4 @@
-pub static ASSET_TABLE_LEVEL_1: &[&'static str] = &[
+pub static ASSET_TABLE_LEVEL_1: &[&'static str; 1] = &[
 	// asset
 	r#"
 		CREATE TABLE IF NOT EXISTS asset (

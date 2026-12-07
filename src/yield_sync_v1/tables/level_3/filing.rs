@@ -1,4 +1,4 @@
-pub static FILING_TABLE_LEVEL_3: &[&'static str] = &[
+pub static FILING_TABLE_LEVEL_3: &[&'static str; 1] = &[
 	// filing
 	r#"
 		CREATE TABLE IF NOT EXISTS filing (

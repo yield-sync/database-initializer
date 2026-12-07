@@ -1,4 +1,4 @@
-pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
+pub static FILING_TABLE_LEVEL_4: &[&'static str; 6] = &[
 	/*
 	* filing_earnings_per_share_basic
 	* Example SEC Object

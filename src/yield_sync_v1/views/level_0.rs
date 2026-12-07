@@ -1,4 +1,4 @@
-pub static VIEWS_LEVEL_0: &[&'static str] = &[
+pub static VIEWS_LEVEL_0: &[&'static str; 26] = &[
 	/*
 	* Asset Security (Combined tables asset and security)
 	*/

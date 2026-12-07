@@ -1,4 +1,4 @@
-pub static VIEWS_LEVEL_1: &[&'static str] = &[
+pub static VIEWS_LEVEL_1: &[&'static str; 6] = &[
 	/*
 	* Security assets (latest)
 	* Uses the "end" date from the filing, falling back to the filing date if not available.

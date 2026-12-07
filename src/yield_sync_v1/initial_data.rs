@@ -1,4 +1,4 @@
-pub static INITIAL_DATA: &[&'static str] = &[
+pub static INITIAL_DATA: &[&'static str; 4] = &[
 	// Sectors
 	r#"
 		INSERT IGNORE INTO sector
