@@ -17,6 +17,8 @@ pub struct DatabaseDefinition
 	// Triggers are defined AFTER tables
 	pub triggers: Vec<&'static str>,
 
+	// Stored procedures are defined AFTER tables + triggers (they only depend on tables)
+	pub procedures: Vec<&'static str>,
 	// Views are defined AFTER tables + triggers created
 	pub views: Vec<Vec<&'static str>>,
 

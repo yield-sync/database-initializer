@@ -23,6 +23,7 @@ use crate::yield_sync_v1::views::level_0::VIEWS_LEVEL_0;
 use crate::yield_sync_v1::views::level_1::VIEWS_LEVEL_1;
 use crate::yield_sync_v1::views::level_2::VIEWS_LEVEL_2;
 use crate::yield_sync_v1::triggers::TRIGGERS;
+use crate::yield_sync_v1::procedures::PROCEDURES;
 
 
 pub struct YieldSyncV1
@@ -71,6 +72,7 @@ impl DatabaseBuilder for YieldSyncV1
 
 			triggers: TRIGGERS.to_vec(),
 
+			procedures: PROCEDURES.to_vec(),
 			views: vec![
 				// Level 0 views (no reliance on views)
 				VIEWS_LEVEL_0.to_vec(),

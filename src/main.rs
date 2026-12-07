@@ -110,6 +110,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 		)?;
 	}
 
+	// Execute stored procedures
+	println!("PROCEDURE SQL Commands..");
+
+	for (i, sql) in database_definition.procedures.iter().enumerate()
+	{
+		println!("\t{}/{}", i + 1, database_definition.procedures.len());
+
+		db_connection.query_drop(sql).map_err(
+			|e| format!("Failed to create procedure {}/{}: {}", i + 1, database_definition.procedures.len(), e)
+		)?;
+	}
+
 	// Execute views
 	println!("VIEW SQL commands..");
 
