@@ -1,6 +1,8 @@
 pub static FILING_TABLE_LEVEL_4: &[&'static str; 6] = &[
 	/*
 	* filing_earnings_per_share_basic
+	* One row per filing: the basic EPS of the filing's own quarter (a 10-K's row is its fourth quarter, the year minus
+	* the first three).
 	* Example SEC Object
 		"EarningsPerShareBasic.units.USD/shares[0]": {
 			 "start": "2006-10-01",
@@ -170,7 +172,8 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str; 6] = &[
 
 	/*
 	* filing_revenue_from_contract_with_customer
-	* Includes with and without assessed tax
+	* Includes with and without assessed tax. One row per filing: the revenue of the filing's own quarter (a 10-K's row
+	* is its fourth quarter, the year minus the first three).
 	*
 	* Example SEC Objects
 	*
@@ -203,8 +206,9 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str; 6] = &[
 				accession_number
 			) ON DELETE CASCADE,
 
-			excluding_assessed_tax DECIMAL(20,2) NOT NULL,
-			including_assessed_tax DECIMAL(20,2) NOT NULL
+			-- Companies usually report one of the two concepts; the other is NULL
+			excluding_assessed_tax DECIMAL(20,2) NULL DEFAULT NULL,
+			including_assessed_tax DECIMAL(20,2) NULL DEFAULT NULL
 		);
 	"#,
 ];
