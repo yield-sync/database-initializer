@@ -6,6 +6,7 @@ use crate::database_builder::DatabaseDefinition;
 use crate::yield_sync_v1::initial_data::INITIAL_DATA;
 use crate::yield_sync_v1::tables::level_0::user::USER_TABLE_LEVEL_0;
 use crate::yield_sync_v1::tables::level_0::basic::BASIC_TABLE_LEVEL_0;
+use crate::yield_sync_v1::tables::level_0::sec_filing_info::SEC_FILING_INFO_TABLE_LEVEL_0;
 use crate::yield_sync_v1::tables::level_0::system::SYSTEM_TABLE_LEVEL_0;
 use crate::yield_sync_v1::tables::level_1::user::USER_TABLE_LEVEL_1;
 use crate::yield_sync_v1::tables::level_1::asset::ASSET_TABLE_LEVEL_1;
@@ -47,6 +48,7 @@ impl DatabaseBuilder for YieldSyncV1
 				// Level 0 tables (no foreign keys)
 				USER_TABLE_LEVEL_0.to_vec(),
 				BASIC_TABLE_LEVEL_0.to_vec(),
+				SEC_FILING_INFO_TABLE_LEVEL_0.to_vec(),
 				SYSTEM_TABLE_LEVEL_0.to_vec(),
 
 				// Level 1 tables (foreign keys to level 0)
