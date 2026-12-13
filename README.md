@@ -1,6 +1,6 @@
 # Database Initializer
 
-A Rust application that initializes a MySQL database with tables, triggers, and initial data for Yield Sync server.
+A Rust application that initializes a MariaDB database with tables, triggers, and initial data for Yield Sync server.
 
 ## Features
 
@@ -8,12 +8,12 @@ A Rust application that initializes a MySQL database with tables, triggers, and 
 - Executes SQL commands in correct order (level 0-3 tables based on dependencies)
 - Sets up database triggers
 - Inserts initial data for industries and sectors
-- Supports MySQL database connections
+- Supports MariaDB database connections
 
 ## Prerequisites
 
 - Rust (latest stable version)
-- MySQL server running
+- MariaDB server running
 - Database connection credentials
 
 ## Configuration
