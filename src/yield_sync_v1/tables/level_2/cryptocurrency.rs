@@ -1,4 +1,4 @@
-pub static CRYPTOCURRENCY_TABLE_LEVEL_2: &[&'static str; 1] = &[
+pub static CRYPTOCURRENCY_TABLE_LEVEL_2: &[&'static str] = &[
 	// cryptocurrency
 	r#"
 		CREATE TABLE IF NOT EXISTS cryptocurrency (

@@ -24,27 +24,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 
 	println!("Establishing connection to database..");
 
-	let database_url = env::var("APP__DATABASE__URL").unwrap_or_else(
-		|_| "mysql://root:password@localhost:3306".to_string()
-	);
+	let database_url = env::var("APP__DATABASE__URL").map_err(
+		|_| "APP__DATABASE__URL environment variable not set"
+	)?;
 
 	println!("Connecting to database at: {}", database_url.split('@').last().unwrap_or("unknown host"));
 
 	let pool = mysql::Pool::new(database_url.as_str()).map_err(|e| format!("Failed to create connection pool: {}", e))?;
 
 	let mut db_connection = pool.get_conn().map_err(|e| format!("Failed to get database connection: {}", e))?;
-
-	let search_database_exists: Option<u8> = db_connection.exec_first(
-		r#"
-			SELECT 1
-			FROM information_schema.schemata
-			WHERE schema_name = ?
-		"#,
-		(&database_definition.database_name,),
-	)?;
-
-	// Some(1) means the database was found, None means it doesn't exist yet
-	let database_exists: bool = search_database_exists.is_some();
 
 	println!("Building Database Name: {}", database_definition.database_name);
 	println!("Table levels: {}", database_definition.tables.len());
@@ -74,27 +62,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 		{
 			print!("\t{}/{}: ", i + 1, tables.len());
 
-			match db_connection.query_drop(sql)
-			{
-				Ok(_) =>
-				{
-					println!("Created table");
-				}
-				Err(mysql::Error::MySqlError(ref err)) if err.code == 1050 =>
-				{
-					println!("skipped (already exists)");
-				}
-				Err(e) =>
-				{
-					return Err(format!(
-						"Failed to create level {} table {}/{}: {}",
-						level,
-						i + 1,
-						tables.len(),
-						e
-					).into());
-				}
-			}
+			db_connection.query_drop(sql).map_err(
+				|e| format!("Failed to create level {} table {}/{}: {}", level, i + 1, tables.len(), e)
+			)?;
+
+			println!("done");
 		}
 	}
 
@@ -157,17 +129,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	}
 
 	println!("Database initialization completed.");
-
-	if database_exists
-	{
-		println!("Skipping data migration (database already existed)");
-	}
-	else
-	{
-		println!("Database created. Running initial data migration...");
-
-		yield_sync_v1.migrate_data()?;
-	}
 
 	return Ok(())
 }

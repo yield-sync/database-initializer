@@ -5,7 +5,7 @@
 * @dev Do not CALL these inside an open transaction: START TRANSACTION here implicitly commits it.
 * Each returns the new asset id as a one-row result set (SELECT asset_id).
 */
-pub static PROCEDURES: &[&'static str; 4] = &[
+pub static PROCEDURES: &[&'static str] = &[
 	/*
 	* create_security
 	*

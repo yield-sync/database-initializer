@@ -1,4 +1,4 @@
-pub static FILING_TABLE_LEVEL_4: &[&'static str; 6] = &[
+pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 	/*
 	* filing_earnings_per_share_basic
 	* One row per filing: the basic EPS of the filing's own quarter (a 10-K's row is its fourth quarter, the year minus

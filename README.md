@@ -5,7 +5,7 @@ A Rust application that initializes a MariaDB database with tables, triggers, an
 ## Features
 
 - Creates database schema with proper foreign key relationships
-- Executes SQL commands in correct order (level 0-3 tables based on dependencies)
+- Executes SQL commands in correct order (level 0-4 tables based on dependencies)
 - Sets up database triggers
 - Inserts initial data for industries and sectors
 - Supports MariaDB database connections
@@ -18,16 +18,13 @@ A Rust application that initializes a MariaDB database with tables, triggers, an
 
 ## Configuration
 
-The application uses environment variables for database connection:
+The application reads the database connection from an environment variable (a `.env` file works too):
 
 ```
-DATABASE_URL=<insert value here>
+APP__DATABASE__URL=mysql://user:password@host:3306
 ```
 
-If `DATABASE_URL` is not set, it defaults to:
-```
-mysql://root:password@localhost:3306
-```
+It exits with an error if `APP__DATABASE__URL` is not set. The `mysql://` scheme is correct for MariaDB.
 
 ## Usage
 

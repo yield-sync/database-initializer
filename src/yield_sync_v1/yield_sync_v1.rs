@@ -17,7 +17,7 @@ use crate::yield_sync_v1::tables::level_2::portfolio::PORTFOLIO_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_2::position::POSITION_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_2::security::SECURITY_TABLE_LEVEL_2;
 use crate::yield_sync_v1::tables::level_3::cryptocurrency::CRYPTOCURRENCY_TABLE_LEVEL_3;
-use crate::yield_sync_v1::tables::level_3::security::SECURTIY_TABLE_LEVEL_3;
+use crate::yield_sync_v1::tables::level_3::security::SECURITY_TABLE_LEVEL_3;
 use crate::yield_sync_v1::tables::level_3::filing::FILING_TABLE_LEVEL_3;
 use crate::yield_sync_v1::tables::level_4::filing::FILING_TABLE_LEVEL_4;
 use crate::yield_sync_v1::views::level_0::VIEWS_LEVEL_0;
@@ -65,7 +65,7 @@ impl DatabaseBuilder for YieldSyncV1
 
 				// Level 3 tables (foreign keys to level 2)
 				CRYPTOCURRENCY_TABLE_LEVEL_3.to_vec(),
-				SECURTIY_TABLE_LEVEL_3.to_vec(),
+				SECURITY_TABLE_LEVEL_3.to_vec(),
 				FILING_TABLE_LEVEL_3.to_vec(),
 
 				// Level 4 tables (foreign keys to level 3)
@@ -88,14 +88,5 @@ impl DatabaseBuilder for YieldSyncV1
 
 			initial_data: INITIAL_DATA.to_vec(),
 		};
-	}
-
-	fn migrate_data(&self) -> Result<(), Box<dyn std::error::Error>>
-	{
-		println!("Migrating data from old database to new database..");
-
-		println!("Data migrated successfully.");
-
-		Ok(())
 	}
 }
