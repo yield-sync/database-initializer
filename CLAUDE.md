@@ -98,6 +98,13 @@ let claim: IdClaim = decode::<IdClaim>(
 
 Use `/** ... */` with `*` on each line for doc comments on items, and `///` for short field comments.
 
+# Schema changes
+
+- Never edit a deployed migration in `src/yield_sync_v1/migrations/` (including everything under
+  `m0001_initial_tables/`). Add a new numbered migration at the end of `all_migrations()` instead. See the README.
+- Write migration statements so they can run twice (`IF NOT EXISTS` / `IF EXISTS`).
+- Triggers, procedures and views are dropped and recreated every run: edit them in place.
+
 # Git
 
 Never push to `main`. Work on a branch and open a pull request; only the repo owner merges.

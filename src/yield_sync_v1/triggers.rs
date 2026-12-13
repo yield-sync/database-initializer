@@ -1,7 +1,8 @@
 pub static TRIGGERS: &[&'static str] = &[
 	// Before Insert - position
+	r#"DROP TRIGGER IF EXISTS before_insert_position;"#,
 	r#"
-		CREATE TRIGGER IF NOT EXISTS before_insert_position
+		CREATE TRIGGER before_insert_position
 		BEFORE INSERT ON position
 		FOR EACH ROW
 		BEGIN
@@ -19,8 +20,9 @@ pub static TRIGGERS: &[&'static str] = &[
 	"#,
 
 	// Before Update - position
+	r#"DROP TRIGGER IF EXISTS before_update_position;"#,
 	r#"
-		CREATE TRIGGER IF NOT EXISTS before_update_position
+		CREATE TRIGGER before_update_position
 		BEFORE UPDATE ON position
 		FOR EACH ROW
 		BEGIN

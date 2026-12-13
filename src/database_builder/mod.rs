@@ -1,20 +1,25 @@
+pub struct Migration
+{
+	/// Recorded in schema_migration. Never rename or reorder a migration once it has been deployed.
+	pub name: &'static str,
+
+	/// Run in order. Write them so they can run twice (IF NOT EXISTS / IF EXISTS), since a failed migration reruns
+	/// from its first statement.
+	pub statements: Vec<&'static str>,
+}
+
 pub struct DatabaseDefinition
 {
 	// Name of the database
 	pub database_name: String,
 
 	/*
-	* 2D array of tables organized by dependency level
-	*
-	* tables[0] = level 0 tables (no foreign keys)
-	* tables[1] = level 1 tables (foreign keys to level 0)
-	* tables[2] = level 2 tables (foreign keys to level 1)
-	* tables[3] = level 3 tables (foreign keys to level 2)
-	* ...
+	* Schema migrations, oldest first. Each runs once per database; schema_migration records which ones have run.
+	* Tables are only ever changed here, by adding a new migration at the end.
 	*/
-	pub tables: Vec<Vec<&'static str>>,
+	pub migrations: Vec<Migration>,
 
-	// Triggers are defined AFTER tables
+	// Triggers are dropped and recreated on every run, AFTER migrations
 	pub triggers: Vec<&'static str>,
 
 	// Stored procedures are defined AFTER tables + triggers (they only depend on tables)

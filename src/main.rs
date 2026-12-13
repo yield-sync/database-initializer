@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	let mut db_connection = pool.get_conn().map_err(|e| format!("Failed to get database connection: {}", e))?;
 
 	println!("Building Database Name: {}", database_definition.database_name);
-	println!("Table levels: {}", database_definition.tables.len());
+	println!("Migrations: {}", database_definition.migrations.len());
 	println!("Triggers: {}", database_definition.triggers.len());
 	println!("Initial Data Scripts: {}", database_definition.initial_data.len());
 
@@ -51,23 +51,81 @@ fn main() -> Result<(), Box<dyn std::error::Error>>
 	)?;
 
 
-	println!("TABLE SQL Commands..");
+	println!("MIGRATIONS..");
 
-	// Execute tables by level (respecting foreign key dependencies)
-	for (level, tables) in database_definition.tables.iter().enumerate()
+	for i in 1..database_definition.migrations.len()
 	{
-		println!("Executing level {} SQL commands..", level);
-
-		for (i, sql) in tables.iter().enumerate()
+		if database_definition.migrations[i - 1].name >= database_definition.migrations[i].name
 		{
-			print!("\t{}/{}: ", i + 1, tables.len());
-
-			db_connection.query_drop(sql).map_err(
-				|e| format!("Failed to create level {} table {}/{}: {}", level, i + 1, tables.len(), e)
-			)?;
-
-			println!("done");
+			return Err(format!(
+				"Migration names must be unique and in order: '{}' comes before '{}'",
+				database_definition.migrations[i - 1].name,
+				database_definition.migrations[i].name,
+			).into());
 		}
+	}
+
+	db_connection.query_drop(
+		r#"
+			CREATE TABLE IF NOT EXISTS schema_migration (
+				name VARCHAR(255) NOT NULL PRIMARY KEY,
+				applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+			)
+		"#
+	).map_err(
+		|e| format!("Failed to create schema_migration table: {}", e)
+	)?;
+
+	let applied_migration_names: Vec<String> = db_connection.query("SELECT name FROM schema_migration").map_err(
+		|e| format!("Failed to read schema_migration: {}", e)
+	)?;
+
+	for applied_migration_name in &applied_migration_names
+	{
+		let known: bool = database_definition.migrations.iter().any(
+			|migration| migration.name == applied_migration_name.as_str()
+		);
+
+		if !known
+		{
+			println!(
+				"\tWARNING: the database ran migration '{}', which this code doesn't have",
+				applied_migration_name,
+			);
+		}
+	}
+
+	for migration in &database_definition.migrations
+	{
+		let applied: bool = applied_migration_names.iter().any(
+			|applied_migration_name| applied_migration_name.as_str() == migration.name
+		);
+
+		if applied
+		{
+			println!("\t{}: already applied", migration.name);
+
+			continue;
+		}
+
+		println!("\t{}: applying {} statements..", migration.name, migration.statements.len());
+
+		for (i, sql) in migration.statements.iter().enumerate()
+		{
+			db_connection.query_drop(sql).map_err(
+				|e| format!(
+					"Migration {} failed at statement {}/{}: {}",
+					migration.name,
+					i + 1,
+					migration.statements.len(),
+					e,
+				)
+			)?;
+		}
+
+		db_connection.exec_drop("INSERT INTO schema_migration (name) VALUES (?)", (migration.name,)).map_err(
+			|e| format!("Failed to record migration {}: {}", migration.name, e)
+		)?;
 	}
 
 	// Execute triggers
