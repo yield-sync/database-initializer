@@ -1,8 +1,11 @@
 # Data source
 
-The securities and filing data in this database (the `sec_*`, `security*` and `filing*` tables) is retrieved from SEC
-filings (EDGAR) by the database security synchronizer. It is not hand-entered and can be pulled again from the SEC, so
-the database can be wiped and rebuilt to apply schema changes instead of migrating it.
+The securities and filing data in this database (the `sec_*` and `filing*` tables, `security` and
+`security_exchange_ticker`) is retrieved from SEC filings (EDGAR) by the database security synchronizer. It is not
+hand-entered and can be pulled again from the SEC, so the database can be wiped and rebuilt to apply schema changes
+instead of migrating it.
+
+`security_estimated_earnings_and_revenue` is not from the SEC. It comes from a third-party API (Massive).
 
 The user and portfolio tables (`user*`, `portfolio*`, `position`) are not from the SEC and can't be re-pulled.
 
