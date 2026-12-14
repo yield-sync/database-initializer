@@ -1,3 +1,11 @@
+# Data source
+
+The securities and filing data in this database (the `sec_*`, `security*` and `filing*` tables) is retrieved from SEC
+filings (EDGAR) by the database security synchronizer. It is not hand-entered and can be pulled again from the SEC, so
+the database can be wiped and rebuilt to apply schema changes instead of migrating it.
+
+The user and portfolio tables (`user*`, `portfolio*`, `position`) are not from the SEC and can't be re-pulled.
+
 # Code style
 
 There is no auto-formatter in this repo. Do not add `rustfmt.toml`, do not run `cargo fmt`, and do not reformat code
