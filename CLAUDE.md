@@ -9,6 +9,14 @@ instead of migrating it.
 
 The user and portfolio tables (`user*`, `portfolio*`, `position`) are not from the SEC and can't be re-pulled.
 
+## Preserved vs rebuilt tables
+
+- Preserved tables (`migrations/`) are never dropped. Change them only by adding a new numbered migration; never edit
+  one that has been deployed.
+- Rebuilt tables (`rebuilt_tables/`) are dropped and recreated when their `CREATE TABLE` statements change. Edit them
+  directly, and keep `DROP_REBUILT_TABLES` in sync (children before parents).
+- Never move a table that other preserved tables point at (`asset`, `security`, ...) into the rebuilt group.
+
 # Code style
 
 There is no auto-formatter in this repo. Do not add `rustfmt.toml`, do not run `cargo fmt`, and do not reformat code

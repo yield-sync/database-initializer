@@ -7,13 +7,4 @@ pub static SYSTEM_TABLE_LEVEL_0: &[&'static str] = &[
 			query VARCHAR(20) NOT NULL UNIQUE
 		);
 	"#,
-
-	// sec_submission_file_hash
-	r#"
-		CREATE TABLE IF NOT EXISTS sec_submission_file_hash (
-			id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-			submission_file_name VARCHAR(255) NOT NULL UNIQUE,
-			hash BINARY(64) NOT NULL
-		) ENGINE=InnoDB;
-	"#,
 ];

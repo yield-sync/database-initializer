@@ -1,4 +1,4 @@
-pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
+pub static FILING_VALUE_TABLES: &[&'static str] = &[
 	/*
 	* filing_earnings_per_share_basic
 	* One row per filing: the basic EPS of the filing's own quarter (a 10-K's row is its fourth quarter, the year minus
@@ -16,7 +16,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 		}
 	*/
 	r#"
-		CREATE TABLE IF NOT EXISTS filing_earnings_per_share_basic (
+		CREATE TABLE filing_earnings_per_share_basic (
 			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
@@ -41,7 +41,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 		},
 	*/
 	r#"
-		CREATE TABLE IF NOT EXISTS filing_assets (
+		CREATE TABLE filing_assets (
 			filing_accession_number VARCHAR(20) NOT NULL,
 			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
@@ -81,7 +81,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 		}
 	*/
 	r#"
-		CREATE TABLE IF NOT EXISTS filing_common_stock_shares_outstanding (
+		CREATE TABLE filing_common_stock_shares_outstanding (
 			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 
 			FOREIGN KEY (filing_accession_number) REFERENCES filing(
@@ -115,7 +115,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 		}
 	*/
 	r#"
-		CREATE TABLE IF NOT EXISTS filing_entity_common_stock_shares_outstanding (
+		CREATE TABLE filing_entity_common_stock_shares_outstanding (
 			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
@@ -146,7 +146,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 		},
 	 */
 	r#"
-		CREATE TABLE IF NOT EXISTS filing_liabilities (
+		CREATE TABLE filing_liabilities (
 			filing_accession_number VARCHAR(20) NOT NULL,
 			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
@@ -200,7 +200,7 @@ pub static FILING_TABLE_LEVEL_4: &[&'static str] = &[
 		}
 	*/
 	r#"
-		CREATE TABLE IF NOT EXISTS filing_revenue_from_contract_with_customer (
+		CREATE TABLE filing_revenue_from_contract_with_customer (
 			filing_accession_number VARCHAR(20) NOT NULL PRIMARY KEY,
 			FOREIGN KEY (filing_accession_number) REFERENCES filing(
 				accession_number
