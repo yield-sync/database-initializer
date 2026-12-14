@@ -1,4 +1,4 @@
-pub static INITIAL_DATA: &[&'static str; 4] = &[
+pub static INITIAL_DATA: &[&'static str] = &[
 	// Sectors
 	r#"
 		INSERT IGNORE INTO sector
@@ -215,5 +215,45 @@ pub static INITIAL_DATA: &[&'static str; 4] = &[
 			('Other'),
 			('Stablecoin')
 		;
+	"#,
+	// SEC filing info: which SEC tag fills which filing table column
+	r#"
+		INSERT INTO sec_filing_info (
+			table_name,
+			column_name,
+			taxonomy,
+			tag,
+			unit
+		)
+		VALUES
+			('filing_assets', 'val', 'us-gaap', 'Assets', 'USD'),
+			('filing_liabilities', 'val', 'us-gaap', 'Liabilities', 'USD'),
+			('filing_common_stock_shares_outstanding', 'val', 'us-gaap', 'CommonStockSharesOutstanding', 'shares'),
+			(
+				'filing_entity_common_stock_shares_outstanding',
+				'val',
+				'dei',
+				'EntityCommonStockSharesOutstanding',
+				'shares'
+			),
+			('filing_earnings_per_share_basic', 'earnings_per_share', 'us-gaap', 'EarningsPerShareBasic', 'USD/shares'),
+			(
+				'filing_revenue_from_contract_with_customer',
+				'excluding_assessed_tax',
+				'us-gaap',
+				'RevenueFromContractWithCustomerExcludingAssessedTax',
+				'USD'
+			),
+			(
+				'filing_revenue_from_contract_with_customer',
+				'including_assessed_tax',
+				'us-gaap',
+				'RevenueFromContractWithCustomerIncludingAssessedTax',
+				'USD'
+			)
+		ON DUPLICATE KEY UPDATE
+			taxonomy = VALUES(taxonomy),
+			tag = VALUES(tag),
+			unit = VALUES(unit)
 	"#,
 ];

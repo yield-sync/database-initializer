@@ -1,4 +1,4 @@
-pub static USER_TABLE_LEVEL_0: &[&'static str; 1] = &[
+pub static USER_TABLE_LEVEL_0: &[&'static str] = &[
 	// user
 	r#"
 		CREATE TABLE IF NOT EXISTS user (

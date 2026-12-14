@@ -1,4 +1,4 @@
-pub static SYSTEM_TABLE_LEVEL_0: &[&'static str; 2] = &[
+pub static SYSTEM_TABLE_LEVEL_0: &[&'static str] = &[
 	// query_cryptocurrency
 	r#"
 		CREATE TABLE IF NOT EXISTS query_cryptocurrency (

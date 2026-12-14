@@ -1,4 +1,4 @@
-pub static POSITION_TABLE_LEVEL_2: &[&'static str; 1] = &[
+pub static POSITION_TABLE_LEVEL_2: &[&'static str] = &[
 	// position
 	r#"
 		CREATE TABLE IF NOT EXISTS position (

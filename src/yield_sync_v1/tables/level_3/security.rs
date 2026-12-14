@@ -1,4 +1,4 @@
-pub static SECURTIY_TABLE_LEVEL_3: &[&'static str; 2] = &[
+pub static SECURITY_TABLE_LEVEL_3: &[&'static str] = &[
 	// security_exchange_ticker
 	r#"
 		CREATE TABLE IF NOT EXISTS security_exchange_ticker (

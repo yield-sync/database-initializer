@@ -1,4 +1,4 @@
-pub static SECURITY_TABLE_LEVEL_2: &[&'static str; 1] = &[
+pub static SECURITY_TABLE_LEVEL_2: &[&'static str] = &[
 	// security
 	r#"
 		CREATE TABLE IF NOT EXISTS security (
