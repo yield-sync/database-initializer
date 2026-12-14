@@ -1,4 +1,34 @@
 pub static SECURITY_TABLES: &[&'static str] = &[
+	// security_profile: the SEC submissions data for a security (codes, contact info, addresses)
+	r#"
+		CREATE TABLE security_profile (
+			security_cik VARCHAR(12) NOT NULL PRIMARY KEY,
+			FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
+			sic VARCHAR(12) NULL DEFAULT NULL,
+			ein VARCHAR(12) NULL DEFAULT NULL,
+			entity_type VARCHAR(255) NULL DEFAULT NULL,
+			website VARCHAR(255) NULL DEFAULT NULL,
+			phone VARCHAR(255) NULL DEFAULT NULL,
+			description TEXT NULL DEFAULT NULL,
+			-- Business Address
+			business_street1 VARCHAR(255) NULL DEFAULT NULL,
+			business_street2 VARCHAR(255) NULL DEFAULT NULL,
+			business_city VARCHAR(255) NULL DEFAULT NULL,
+			business_state VARCHAR(255) NULL DEFAULT NULL,
+			business_country VARCHAR(255) NULL DEFAULT NULL,
+			business_zip VARCHAR(255) NULL DEFAULT NULL,
+			-- Mailing Address
+			mailing_street1 VARCHAR(255) NULL DEFAULT NULL,
+			mailing_street2 VARCHAR(255) NULL DEFAULT NULL,
+			mailing_city VARCHAR(255) NULL DEFAULT NULL,
+			mailing_state VARCHAR(255) NULL DEFAULT NULL,
+			mailing_country VARCHAR(255) NULL DEFAULT NULL,
+			mailing_zip VARCHAR(255) NULL DEFAULT NULL,
+			-- Indexes
+			INDEX idx_entity_type (entity_type)
+		);
+	"#,
+
 	// security_exchange_ticker
 	r#"
 		CREATE TABLE security_exchange_ticker (

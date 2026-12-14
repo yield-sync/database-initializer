@@ -10,10 +10,30 @@ pub static VIEWS_LEVEL_0: &[&'static str] = &[
 				a.industry,
 				a.sector,
 				a.updated_at,
-				s.*
+				s.*,
+				sp.sic,
+				sp.ein,
+				sp.entity_type,
+				sp.website,
+				sp.phone,
+				sp.description,
+				sp.business_street1,
+				sp.business_street2,
+				sp.business_city,
+				sp.business_state,
+				sp.business_country,
+				sp.business_zip,
+				sp.mailing_street1,
+				sp.mailing_street2,
+				sp.mailing_city,
+				sp.mailing_state,
+				sp.mailing_country,
+				sp.mailing_zip
 			FROM security s
 			LEFT JOIN asset a
 			ON s.asset_id = a.id
+			LEFT JOIN security_profile sp
+			ON sp.security_cik = s.cik
 		;
 	"#,
 

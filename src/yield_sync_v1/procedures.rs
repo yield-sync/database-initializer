@@ -1,6 +1,7 @@
 /*
-* Stored procedures. Each create_* procedure writes the asset row and its detail row (security or cryptocurrency)
-* in one transaction: any error rolls both back and is re-raised to the caller with its original message.
+* Stored procedures. Each create_* procedure writes the asset row and its detail rows (security and security_profile,
+* or cryptocurrency) in one transaction: any error rolls them all back and is re-raised to the caller with its original
+* message.
 *
 * @dev Do not CALL these inside an open transaction: START TRANSACTION here implicitly commits it.
 * Each returns the new asset id as a one-row result set (SELECT asset_id).
@@ -44,9 +45,10 @@ pub static PROCEDURES: &[&'static str] = &[
 
 			SET v_asset_id = LAST_INSERT_ID();
 
-			INSERT INTO security (
-				asset_id,
-				cik,
+			INSERT INTO security (asset_id, cik) VALUES (v_asset_id, p_cik);
+
+			INSERT INTO security_profile (
+				security_cik,
 				business_city,
 				business_country,
 				business_state,
@@ -59,7 +61,6 @@ pub static PROCEDURES: &[&'static str] = &[
 				sic,
 				website
 			) VALUES (
-				v_asset_id,
 				p_cik,
 				p_business_city,
 				p_business_country,

@@ -35,7 +35,7 @@ The tables are split into two groups.
 cryptocurrencies, candles, industries and sectors. They are never dropped. Each change to them is a numbered migration
 in `src/yield_sync_v1/migrations/`, and the `schema_migration` table records which ones have run, so each runs once.
 
-**Rebuilt tables** hold data pulled from outside: the SEC filing tables, `sec_submission_file_hash`,
+**Rebuilt tables** hold data pulled from outside: the SEC filing tables, `security_profile`, `sec_submission_file_hash`,
 `security_exchange_ticker` and the Massive estimates. They live in `src/yield_sync_v1/rebuilt_tables/`. Each run hashes
 their `CREATE TABLE` statements and compares the hash with the one stored in `schema_fingerprint`. If it matches, they
 are left alone. If it differs (or none is stored yet), they are all dropped and created again, empty, and the

@@ -18,6 +18,7 @@ pub static DROP_REBUILT_TABLES: &[&'static str] = &[
 	"DROP TABLE IF EXISTS filing_liabilities;",
 	"DROP TABLE IF EXISTS filing_revenue_from_contract_with_customer;",
 	"DROP TABLE IF EXISTS filing;",
+	"DROP TABLE IF EXISTS security_profile;",
 	"DROP TABLE IF EXISTS security_exchange_ticker;",
 	"DROP TABLE IF EXISTS security_estimated_earnings_and_revenue;",
 	"DROP TABLE IF EXISTS sec_filing_info;",
