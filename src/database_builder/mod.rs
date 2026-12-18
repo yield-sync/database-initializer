@@ -1,18 +1,31 @@
+pub struct Migration
+{
+	// Unique and sortable, e.g. "0002_add_user_name". Recorded in schema_migration once applied.
+	pub name: &'static str,
+
+	pub statements: Vec<&'static str>,
+}
+
+
 pub struct DatabaseDefinition
 {
 	// Name of the database
 	pub database_name: String,
 
 	/*
-	* 2D array of tables organized by dependency level
-	*
-	* tables[0] = level 0 tables (no foreign keys)
-	* tables[1] = level 1 tables (foreign keys to level 0)
-	* tables[2] = level 2 tables (foreign keys to level 1)
-	* tables[3] = level 3 tables (foreign keys to level 2)
-	* ...
+	* Tables whose data can't be pulled again (users, portfolios, positions, assets, candles, ...). Never dropped;
+	* changed only through migrations, each of which runs once.
 	*/
-	pub tables: Vec<Vec<&'static str>>,
+	pub migrations: Vec<Migration>,
+
+	/*
+	* Tables whose data is pulled from outside (SEC filings, Massive). Created after the migrations, since they point at
+	* preserved tables. When their CREATE statements change, they are all dropped and created again, empty.
+	*/
+	pub rebuilt_tables: Vec<&'static str>,
+
+	// DROP statements for every rebuilt table, children first
+	pub drop_rebuilt_tables: Vec<&'static str>,
 
 	// Triggers are defined AFTER tables
 	pub triggers: Vec<&'static str>,

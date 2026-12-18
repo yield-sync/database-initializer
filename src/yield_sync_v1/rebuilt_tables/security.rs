@@ -1,7 +1,7 @@
-pub static SECURITY_TABLE_LEVEL_3: &[&'static str] = &[
+pub static SECURITY_TABLES: &[&'static str] = &[
 	// security_exchange_ticker
 	r#"
-		CREATE TABLE IF NOT EXISTS security_exchange_ticker (
+		CREATE TABLE security_exchange_ticker (
 			security_cik VARCHAR(12) NOT NULL,
 			FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
@@ -31,7 +31,7 @@ pub static SECURITY_TABLE_LEVEL_3: &[&'static str] = &[
 	*/
 
 	r#"
-		CREATE TABLE IF NOT EXISTS security_estimated_earnings_and_revenue (
+		CREATE TABLE security_estimated_earnings_and_revenue (
 			security_cik VARCHAR(12) NOT NULL,
 			FOREIGN KEY (security_cik) REFERENCES security(cik) ON DELETE CASCADE,
 
