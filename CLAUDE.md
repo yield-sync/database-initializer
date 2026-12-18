@@ -1,6 +1,6 @@
 # Data source
 
-The securities and filing data in this database (the `sec_*` and `filing*` tables, `security` and
+The securities and filing data in this database (the `sec_*` and `filing*` tables, `security_profile` and
 `security_exchange_ticker`) is retrieved from SEC filings (EDGAR) by the database security synchronizer. It is not
 hand-entered and can be pulled again from the SEC, so the database can be wiped and rebuilt to apply schema changes
 instead of migrating it.
@@ -15,7 +15,9 @@ The user and portfolio tables (`user*`, `portfolio*`, `position`) are not from t
   one that has been deployed.
 - Rebuilt tables (`rebuilt_tables/`) are dropped and recreated when their `CREATE TABLE` statements change. Edit them
   directly, and keep `DROP_REBUILT_TABLES` in sync (children before parents).
-- Never move a table that other preserved tables point at (`asset`, `security`, ...) into the rebuilt group.
+- Never move a table that other preserved tables point at (`asset`, `security`, ...) into the rebuilt group. Keep
+  those tables thin (identity and data that can't be pulled again) and put re-pullable columns in a rebuilt child
+  table instead, like `security_profile`.
 
 # Code style
 

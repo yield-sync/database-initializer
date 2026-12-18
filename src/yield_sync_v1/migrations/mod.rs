@@ -1,4 +1,5 @@
 pub mod m0001_initial_tables;
+pub mod m0002_move_sec_profile_out_of_security;
 
 use crate::database_builder::Migration;
 
@@ -14,6 +15,7 @@ use m0001_initial_tables::level_2::portfolio::PORTFOLIO_TABLE_LEVEL_2;
 use m0001_initial_tables::level_2::position::POSITION_TABLE_LEVEL_2;
 use m0001_initial_tables::level_2::security::SECURITY_TABLE_LEVEL_2;
 use m0001_initial_tables::level_3::cryptocurrency::CRYPTOCURRENCY_TABLE_LEVEL_3;
+use m0002_move_sec_profile_out_of_security::M0002_MOVE_SEC_PROFILE_OUT_OF_SECURITY;
 
 
 /**
@@ -41,6 +43,10 @@ pub fn all_migrations() -> Vec<Migration>
 				SECURITY_TABLE_LEVEL_2,
 				CRYPTOCURRENCY_TABLE_LEVEL_3,
 			].concat(),
+		},
+		Migration {
+			name: "0002_move_sec_profile_out_of_security",
+			statements: M0002_MOVE_SEC_PROFILE_OUT_OF_SECURITY.to_vec(),
 		},
 	];
 }
